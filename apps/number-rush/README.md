@@ -37,17 +37,23 @@ Firebase -> Authentication -> Settings -> Authorized domains -> add `<user>.gith
 - After creating, the host sees the room code **big**, with **Copy code** / **Copy link** buttons that turn into "Copied ✓".
 - A friend opens *Join room* and types the 5-character code: as soon as it is valid and the room exists they **join automatically**
   (as a spectator if the game already started or the room is full). Opening a shared link shows a small join panel instead.
-- The host presses **Start** when at least 2 players are seated.
+- While seats are empty the host waits in the lobby (animated empty seats). **There is no Start button**: as soon as every seat is taken
+  everyone is moved to a **5 → 1 countdown** and the round begins by itself.
+- **Next round** (after a result) restarts with the same countdown. The header shows **Round n** and a 🏆 count per player: the series score
+  across consecutive rounds (a tie adds no win).
+- Press feedback: buttons push down and ripple, pending actions show a spinner, waiting states show animated dots.
+- Zoom: 90%–400%. **+ / −** move 1% per press (hold to repeat), **Fit** returns to 100%, pinch / Ctrl + scroll zoom smoothly.
 
 ## Pages (under `/vi/` and `/en/`)
 `/:locale/` lobby, `/:locale/room/?c=CODE` room, `/:locale/fonts/` handwriting + 6/9 check, `/:locale/marks/` pen marks. `/` picks the language. Routes live in `src/App.tsx`.
 
 ## How it works
-- **Rules, not the browser, decide.** A move is one atomic update (`picks/<n>`, `last`, `target`) accepted only if `n` is the current target, the writer owns a seat and the game started. Two people tapping the same number: first write wins ("Someone was faster").
-- **Scores are never stored**, they are counted from accepted picks. Spectators have no seat, so they cannot pick.
-- **Same board everywhere**: positions come from `layout(seed, config)` as percentages of the board. Grid size is derived from the highest number.
+- **Rules, not the browser, decide.** A move is one atomic update (`picks/<n>`, `last`, `target`) accepted only if `n` is the current target, the writer owns a seat and the countdown is over (`readyAt` + 5 s, server time). Two people tapping the same number: first write wins ("Someone was faster").
+- **No client decides when to start.** The first seated player to see a full room writes `readyAt` (server timestamp); the rules accept one write only, and every client derives the same countdown from it (`lib/countdown.ts`). A rematch writes a fresh `readyAt`.
+- **Round scores are never stored**, they are counted from accepted picks. Only the series (`series/<seat>`, `rounds`) is stored, +1 at a time and only inside the rematch write. Spectators have no seat, so they cannot pick.
+- **Same board everywhere**: positions come from `layout(seed, config)` as percentages of the board. Grid size is derived from the highest number, and the board has a small empty margin so tilted numbers and marks on the outer rows are never clipped.
 - **6 vs 9**: numbers tilt at most 65 degrees and numbers containing 6 or 9 get a small underline.
-- **Sound** (`lib/sound.ts`): synthesised with Web Audio (pen scribble, wrong tap, start, win/lose/draw, chat). Speaker button mutes it.
+- **Sound** (`lib/sound.ts`): synthesised with Web Audio (pen scribble, wrong tap, countdown tick, start, win/lose/draw, chat). Speaker button mutes it.
 - **TypeScript strict**, typed translation keys (a missing vi/en key is a compile error).
 
 ## Tests

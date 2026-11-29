@@ -5,12 +5,17 @@ export interface ChatMsg { id: string; mid: string; nick: string; text: string; 
 export type Status = 'waiting' | 'playing' | 'finished';
 export interface Room {
   code: string; cfg: GameConfig; seed: string; status: Status; target: number; picks: Pick[]; scores: number[];
+  /** Rounds won per seat in this series, counting the round on screen once it is finished. */
+  wins: number[]; /** 1-based number of the round on screen. */ round: number;
+  /** Server time the countdown started; the round begins COUNTDOWN_MS later. null = still waiting for players. */
+  readyAt: number | null;
   players: Player[]; chat: ChatMsg[]; spectators: number; joined: boolean; nicks: Record<string, string>;
 }
 // Shape stored in Firebase (seats are strings: '0'..'7', or '-' for spectators).
 export interface RawPick { n: number; uid: string; seat: string; style: number; seed: number }
 export interface RawRoom {
-  cfg: { max: number; font: number; players: number }; seed: string; host: string; started: boolean; target?: number;
+  cfg: { max: number; font: number; players: number }; seed: string; host: string; target?: number;
+  readyAt?: number; rounds?: number; series?: Record<string, number | null> | (number | null)[];
   members?: Record<string, { nick: string; seat: string }>;
   seats?: Record<string, string | null> | (string | null)[];
   picks?: Record<string, RawPick | null> | (RawPick | null)[];

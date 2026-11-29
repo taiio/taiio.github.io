@@ -35,7 +35,7 @@ export default function ChatWidget({ chat, meMid, onSend }: { chat: ChatMsg[]; m
           </div>
           <form onSubmit={submit}>
             <input ref={inp} value={text} onChange={(e: ChangeEvent<HTMLInputElement>) => setText(e.target.value)} maxLength={140} placeholder={t('chat.ph')} aria-label={t('chat.ph')} autoComplete="off" />
-            <button className="btn">{t('chat.send')}</button>
+            <button className="btn" disabled={!text.trim()}>{t('chat.send')}</button>
           </form>
         </div>
       )}

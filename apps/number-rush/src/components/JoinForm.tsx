@@ -5,6 +5,7 @@ import { useLocale, useT } from './I18nProvider';
 import { saveNick } from '@/lib/identity';
 import { configured, whenUser } from '@/lib/firebase';
 import { roomExists } from '@/lib/roomApi';
+import { Spinner } from './Spinner';
 
 type State = 'idle' | 'checking' | 'found' | 'missing' | 'error' | 'config';
 
@@ -42,7 +43,7 @@ export default function JoinForm({ nick, focusSignal }: { nick: string; focusSig
         <input ref={inp} className={'code ' + state} value={code} maxLength={5} placeholder="K7M2Q" autoComplete="off" autoCapitalize="characters" spellCheck={false}
           onChange={(e: ChangeEvent<HTMLInputElement>) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5))} />
       </label>
-      <p className={'msg ' + state} role="status">{msg[state]}</p>
+      <p className={'msg ' + state} role="status">{(state === 'checking' || state === 'found') && <Spinner />}{msg[state]}</p>
     </div>
   );
 }

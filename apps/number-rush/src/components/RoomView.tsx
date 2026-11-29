@@ -6,7 +6,10 @@ import type { Wrong } from './Board';
 import ChatWidget from './ChatWidget';
 import CopyButton from './CopyButton';
 import { useLocale, useT } from './I18nProvider';
+import { Dots, Spinner } from './Spinner';
 import { useRoom } from '@/lib/useRoom';
+import { useCountdown } from '@/lib/useCountdown';
+import { useBusy } from '@/lib/useBusy';
 import { useRoomSounds } from '@/lib/useRoomSounds';
 import { play } from '@/lib/sound';
 import { PENS } from '@/lib/pens';
@@ -14,12 +17,21 @@ import { getNick, saveNick } from '@/lib/identity';
 import type { Player } from '@/lib/types';
 
 export default function RoomView({ code, auto = false }: { code: string; auto?: boolean }) {
-  const t = useT(), locale = useLocale(), { room, error, me, online, animFrom, join, act } = useRoom(code);
+  const t = useT(), locale = useLocale(), { room, error, me, online, animFrom, offset, join, act } = useRoom(code);
+  const cd = useCountdown(room?.readyAt ?? null, offset);
+  const [joining, runJoin] = useBusy(), [rematching, runRematch] = useBusy();
   const [msg, setMsg] = useState(''), [wrong, setWrong] = useState<Wrong | null>(null), [note, setNote] = useState('');
   const [nick, setNick] = useState(''), [closed, setClosed] = useState(false), [autoFail, setAutoFail] = useState(false);
   const dlg = useRef<HTMLDialogElement>(null), tried = useRef(false);
   useEffect(() => setNick(getNick()), []);
   useRoomSounds(room, me?.mid);
+  // Countdown sounds: a tick for every number, then the start jingle when it reaches zero.
+  const lastSec = useRef(0), wasCounting = useRef(false);
+  useEffect(() => {
+    if (cd.counting && cd.sec !== lastSec.current) play('tick');
+    if (!cd.counting && wasCounting.current) play('start');
+    lastSec.current = cd.counting ? cd.sec : 0; wasCounting.current = cd.counting;
+  }, [cd.counting, cd.sec]);
   // Arrived through a code typed on the home page: join straight away (as a spectator if the game already started or is full).
   useEffect(() => {
     if (!auto || me !== null || !room || tried.current) return;
@@ -42,7 +54,7 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
   }, [finished, closed]);
 
   if (error) return <section className="page card narrow"><p>{t(error === 'config' ? 'cfg.missing' : error === 'auth' ? 'auth.fail' : 'room.missing')}</p><Link className="btn" to={`/${locale}/`}>{t('room.back')}</Link></section>;
-  if (me === undefined || !room || !cfg || (me === null && auto && !autoFail)) return <section className="page"><p className="sub" role="status">{me === null ? t('room.joining') : t('room.loading')}</p></section>;
+  if (me === undefined || !room || !cfg || (me === null && auto && !autoFail)) return <section className="page"><p className="sub" role="status">{me === null ? t('room.joining') : t('room.loading')}<Dots /></p></section>;
 
   if (me === null) {
     const canPlay = room.status === 'waiting' && room.players.length < room.cfg.players;
@@ -52,8 +64,8 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
         <label className="f">{t('nick')}<input value={nick} onChange={(e: ChangeEvent<HTMLInputElement>) => setNick(e.target.value)} maxLength={16} placeholder={t('nick.ph')} autoComplete="off" /></label>
         {!canPlay && <p className="msg">{t('room.late')}</p>}
         <div className="row">
-          <button className="btn primary" disabled={!canPlay} onClick={() => { saveNick(nick); void join(nick, false); }}>{t('room.joinas')}</button>
-          <button className="btn" onClick={() => { saveNick(nick); void join(nick, true); }}>{t('room.watch')}</button>
+          <button className="btn primary" disabled={!canPlay || joining} aria-busy={joining} onClick={() => { saveNick(nick); void runJoin(() => join(nick, false)); }}>{joining && <Spinner />}{t('room.joinas')}</button>
+          <button className="btn" disabled={joining} onClick={() => { saveNick(nick); void runJoin(() => join(nick, true)); }}>{t('room.watch')}</button>
         </div>
       </section>
     );
@@ -62,29 +74,44 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
   const mine = room.players.find((p) => p.mid === me.mid), seat = mine ? mine.seat : null;
   const top = Math.max(...room.scores), winners = room.players.filter((p) => room.scores[p.seat] === top);
   const nameOf = (p: Player) => p.nick + (p.mid === me.mid ? ' ' + t('you') : '');
+  const counting = room.status !== 'waiting' && cd.counting, full = room.players.length >= room.cfg.players;
+  const phase = room.status === 'waiting' ? 'waiting' : counting ? 'countdown' : room.status;
   const shareLink = () => `${location.origin}${location.pathname}?c=${room.code}`;
 
   pickRef.current = async (n: number) => {
     if (seat === null) { play('wrong'); return setMsg(t('pick.spectator')); }
-    if (room.status !== 'playing') return;
+    if (room.status !== 'playing' || !cd.canPick) return;
     if (n !== room.target) { play('wrong'); setMsg(t('pick.wrong', { n, t: room.target })); setWrong({ n, k: Date.now() }); return; }
     const r = await act('pick', { n });
     if ('error' in r) { play('wrong'); setMsg(t(r.error === 'late' ? 'pick.late' : 'pick.err')); } else setMsg('');
   };
+
+  const playersStrip = (
+    <div className="players">
+      {room.players.map((p) => (
+        <div key={p.mid} className={'pl' + (top > 0 && room.scores[p.seat] === top ? ' lead' : '')} style={{ '--c': PENS[p.seat].color } as CSSProperties}>
+          <span>{nameOf(p)}</span><b key={room.scores[p.seat]} className="bump">{room.scores[p.seat]}</b>
+          <em className="wins" aria-label={t('wins.aria', { n: room.wins[p.seat] })}>🏆 {room.wins[p.seat]}</em>
+          <small>{t(`pen.${PENS[p.seat].id}`)}{p.online ? '' : ' · ' + t('seat.offline')}</small>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <section className="page">
       <div className="rhead">
         <span className="chip">{t('room.code')} <b>{room.code}</b></span>
         {room.status !== 'waiting' && <CopyButton small text={shareLink} label={t('copy.link')} />}
-        <span className="chip">{t(room.status === 'waiting' ? 'status.waiting' : room.status === 'playing' ? 'status.playing' : 'status.finished')}</span>
+        {phase !== 'waiting' && <span className="chip">{t('round', { n: room.round })}</span>}
+        <span className="chip">{t(phase === 'waiting' ? 'status.waiting' : phase === 'countdown' ? 'status.countdown' : phase === 'playing' ? 'status.playing' : 'status.finished')}</span>
         <span className="chip" role="status">{online ? t('conn.on') : t('conn.off')}</span>
         {room.spectators > 0 && <span className="chip">{t('spectators', { n: room.spectators })}</span>}
         <Link className="btn sm ghost" to={`/${locale}/`}>{t('room.leave')}</Link>
       </div>
       {note && <p className="notice">{note}</p>}
 
-      {room.status === 'waiting' ? (
+      {phase === 'waiting' ? (
         <div className="card wait">
           <p className="eyebrow">{t('room.share')}</p>
           <div className="bigcode" aria-label={`${t('room.code')} ${room.code.split('').join(' ')}`}>{room.code}</div>
@@ -97,28 +124,31 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
             {Array.from({ length: room.cfg.players }, (_, i) => {
               const p = room.players.find((x) => x.seat === i);
               return (
-                <li key={i} style={{ '--c': PENS[i].color } as CSSProperties}>
-                  {p ? <><b>{nameOf(p)}</b>{i === 0 && <em>{t('seat.host')}</em>}<small>{t(p.online ? 'seat.online' : 'seat.offline')}</small></> : <span>{t('seat.empty')}</span>}
+                <li key={p ? p.mid : 'empty' + i} className={p ? 'in' : 'empty'} style={{ '--c': PENS[i].color } as CSSProperties}>
+                  {p ? <><b>{nameOf(p)}</b>{i === 0 && <em>{t('seat.host')}</em>}<small>{t(p.online ? 'seat.online' : 'seat.offline')}</small></> : <span>{t('seat.empty')}<Dots /></span>}
                   <small>{t(`pen.${PENS[i].id}`)}</small>
                 </li>
               );
             })}
           </ul>
-          {seat === 0
-            ? <><button className="btn primary wide" disabled={room.players.length < 2} onClick={() => { void act('start'); }}>{t('start')}</button><p className="msg">{room.players.length < 2 ? t('start.wait') : t('start.ready')}</p></>
-            : <p className="msg">{t('start.host')}</p>}
+          <p className="msg waiting" role="status">{full ? t('wait.full') : t('wait.left', { n: room.cfg.players - room.players.length })}<Dots /></p>
+          <p className="note">{t('wait.hint')}</p>
+        </div>
+      ) : phase === 'countdown' ? (
+        <div className="card count">
+          <p className="eyebrow">{t('cd.sub', { n: room.round })}</p>
+          <div className="cnum" role="timer" aria-label={String(cd.sec)}>
+            <svg className="cring" viewBox="0 0 120 120" key={'ring' + cd.sec} aria-hidden="true"><circle cx="60" cy="60" r="54" /></svg>
+            <strong key={cd.sec}>{cd.sec}</strong>
+          </div>
+          {playersStrip}
+          <p className="msg">{t('cd.title')}</p>
         </div>
       ) : (
         <>
           <div className="hud">
             <div className="target"><small>{t('find')}</small><strong>{finished ? '✓' : room.target}</strong><small>{t('progress', { n: Math.min(room.target - 1, room.cfg.max), max: room.cfg.max })}</small></div>
-            <div className="players">
-              {room.players.map((p) => (
-                <div key={p.mid} className={'pl' + (top > 0 && room.scores[p.seat] === top ? ' lead' : '')} style={{ '--c': PENS[p.seat].color } as CSSProperties}>
-                  <span>{nameOf(p)}</span><b>{room.scores[p.seat]}</b><small>{t(`pen.${PENS[p.seat].id}`)}{p.online ? '' : ' · ' + t('seat.offline')}</small>
-                </div>
-              ))}
-            </div>
+            {playersStrip}
           </div>
           <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={room.cfg.max} aria-valuenow={room.target - 1}><i style={{ width: `${((room.target - 1) / room.cfg.max) * 100}%` }} /></div>
           <Board cfg={cfg} seed={room.seed} picks={picks} animFrom={animFrom} onPick={stablePick} wrong={wrong} />
@@ -133,8 +163,9 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
           {winners.length === 1 ? t('result.wins', { name: winners[0].nick }) : t('result.draw')}
         </h2>
         <p>{room.players.map((p) => `${p.nick} ${room.scores[p.seat]}`).join(', ')}</p>
+        <p className="series">{t('result.series', { s: room.players.map((p) => `${p.nick} ${room.wins[p.seat]}`).join(' · ') })}</p>
         <div className="row center">
-          {seat !== null && <button className="btn primary" onClick={() => { void act('rematch'); }}>{t('result.rematch')}</button>}
+          {seat !== null && <button className="btn primary" disabled={rematching} aria-busy={rematching} onClick={() => { void runRematch(() => act('rematch')); }}>{rematching && <Spinner />}{t('result.rematch')}</button>}
           <button className="btn" onClick={() => dlg.current?.close()}>{t('result.view')}</button>
         </div>
       </dialog>

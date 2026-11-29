@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mk, layout, needsCue, validConfig } from '../src/lib/game.ts';
+import { mk, layout, needsCue, validConfig, boardAspect, soleWinner, PAD } from '../src/lib/game.ts';
 import { markShape, STYLES } from '../src/lib/mark.ts';
 import { DICT, t } from '../src/lib/i18n.ts';
 import type { Key } from '../src/lib/i18n.ts';
@@ -18,7 +18,7 @@ test('layout: deterministic, all numbers, tilt <= 65deg, no overlapping tap area
     assert.deepEqual(a, layout('K7M2', cfg));
     assert.deepEqual(a.map((i) => i.n).sort((x, y) => x - y), Array.from({ length: max }, (_, i) => i + 1));
     assert.ok(a.every((i) => Math.abs(i.rot) <= 65));
-    const k = cfg.rows / cfg.cols; let bad = 0;
+    const k = 1 / boardAspect(cfg); let bad = 0;
     for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
       const m = (a[i].w + a[j].w) / 2 - 0.4;
       if (Math.abs(a[i].x - a[j].x) < m && Math.abs((a[i].y - a[j].y) * k) < m) bad++;
@@ -26,6 +26,19 @@ test('layout: deterministic, all numbers, tilt <= 65deg, no overlapping tap area
     assert.equal(bad, 0, `overlaps for max=${max}`);
   }
   assert.notDeepEqual(layout('AAAA', mk(49)), layout('BBBB', mk(49)));
+});
+test('layout: every number keeps clear of the board edge, so the bottom row is never clipped', () => {
+  for (const max of [6, 49, 100, 200, 400]) {
+    const cfg = mk(max), u = 100 / (cfg.cols + 2 * PAD), k = 1 / boardAspect(cfg);
+    for (const i of layout('K7M2', cfg)) {
+      const left = i.x / u, right = (100 - i.x) / u, top = (i.y * k) / u, bottom = ((100 - i.y) * k) / u;   // distances in cells
+      assert.ok(Math.min(left, right, top, bottom) >= 0.7, `max=${max} number ${i.n} is too close to an edge`);
+    }
+  }
+});
+test('series: only a strict leader wins the round', () => {
+  assert.equal(soleWinner([3, 1, 0]), 0); assert.equal(soleWinner([1, 4]), 1);
+  assert.equal(soleWinner([2, 2, 1]), null); assert.equal(soleWinner([0, 0]), null);
 });
 test('6/9 cue', () => { assert.ok(needsCue(6) && needsCue(19) && needsCue(96) && !needsCue(7) && !needsCue(48)); });
 test('marks: deterministic, six distinct styles, tilt <= 18deg, stays inside the cell', () => {

@@ -6,13 +6,13 @@ import * as api from './roomApi.ts';
 import type { RawRoom, Result, Room } from './types.ts';
 
 export type RoomError = '' | 'config' | 'auth' | 'missing';
-export type Action = 'pick' | 'start' | 'rematch' | 'chat';
+export type Action = 'pick' | 'rematch' | 'chat';
 
 // Live room state straight from Firebase (no server of ours). Rules, not the UI, decide what is valid.
 export function useRoom(code: string) {
   const [uid, setUid] = useState<string | null>(null), [room, setRoom] = useState<Room | null>(null);
-  const [error, setError] = useState<RoomError>(''), [online, setOnline] = useState(false), [animFrom, setAnim] = useState(0);
-  const first = useRef(true), prev = useRef(0), roomRef = useRef<Room | null>(null);
+  const [error, setError] = useState<RoomError>(''), [online, setOnline] = useState(false), [animFrom, setAnim] = useState(0), [offset, setOffset] = useState(0);
+  const first = useRef(true), prev = useRef(0), roomRef = useRef<Room | null>(null), readySent = useRef(false);
   roomRef.current = room;
   useEffect(() => {
     if (!configured) { setError('config'); return; }
@@ -33,8 +33,16 @@ export function useRoom(code: string) {
       setRoom(r);
     }, () => setError('missing'));
     const offConn = onValue(ref(db, '.info/connected'), (s) => setOnline(!!s.val()));
-    return () => { offRoom(); offConn(); };
+    const offClock = onValue(ref(db, '.info/serverTimeOffset'), (s) => setOffset(Number(s.val()) || 0));
+    return () => { offRoom(); offConn(); offClock(); };
   }, [uid, code]);
+  // No start button: once every seat is taken, any seated client starts the countdown (the rules accept the first write only).
+  useEffect(() => {
+    if (!room || !uid || room.readyAt !== null || readySent.current) return;
+    if (room.players.length < room.cfg.players || !room.players.some((p) => p.mid === uid)) return;
+    readySent.current = true;
+    void api.ready(code).then((r) => { if ('error' in r) readySent.current = false; });
+  }, [room, uid, code]);
   const joined = !!room?.joined;
   useEffect(() => (joined && uid ? api.trackPresence(code, uid) : undefined), [joined, code, uid]);
 
@@ -46,9 +54,8 @@ export function useRoom(code: string) {
     const r = roomRef.current;
     if (!r || !uid) return { error: 'state' };
     if (a === 'pick') { const seat = r.players.find((p) => p.mid === uid)?.seat; return seat == null || b.n == null ? { error: 'seat' } : api.pick(code, uid, seat, b.n); }
-    if (a === 'start') return api.start(code);
-    if (a === 'rematch') return api.rematch(code);
+    if (a === 'rematch') return api.rematch(code, r);
     return api.sendChat(code, uid, r.nicks[uid] ?? '', b.text ?? '');
   }, [code, uid]);
-  return { room, error, me, online, animFrom, join, act };
+  return { room, error, me, online, animFrom, offset, join, act };
 }

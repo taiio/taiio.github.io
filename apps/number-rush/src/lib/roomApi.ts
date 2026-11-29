@@ -1,5 +1,6 @@
 import { get, onDisconnect, onValue, push, ref, serverTimestamp, set, update } from 'firebase/database';
 import type { Unsubscribe } from 'firebase/database';
+import { soleWinner } from './game.ts';
 import { fb } from './firebase.ts';
 import type { Result, Room } from './types.ts';
 
@@ -21,7 +22,7 @@ export async function createRoom(uid: string, o: { max: number; players: number;
     const code = rid(5);
     try {
       await set(rr(code), {
-        cfg: { max: o.max, font: o.font, players: o.players }, seed: rid(4), host: uid, started: false, target: 1,
+        cfg: { max: o.max, font: o.font, players: o.players }, seed: rid(4), host: uid, target: 1,
         createdAt: serverTimestamp(), members: { [uid]: { nick: nickOf(o.nick), seat: '0' } }, seats: { 0: uid },
       });
       return { code };
@@ -54,7 +55,15 @@ export const pick = (code: string, uid: string, seat: number, n: number): Promis
     [`picks/${n}`]: { n, uid, seat: String(seat), style: rint(6), seed: rint(2 ** 31) },
     last: { n, uid, seat: String(seat) }, target: n + 1,
   }).then(ok, no('late'));
-export const start = (code: string): Promise<Result> => update(rr(code), { started: true }).then(ok, no('state'));
-export const rematch = (code: string): Promise<Result> => update(rr(code), { seed: rid(4), picks: null, last: null, target: 1 }).then(ok, no('state'));
+// The room is full: start the countdown. Every seated client tries; the rules accept only the first write.
+export const ready = (code: string): Promise<Result> => update(rr(code), { readyAt: serverTimestamp() }).then(ok, no('state'));
+// New round + new countdown in one atomic write. The finished round is added to the series score (rules: only with this reset).
+export const rematch = (code: string, room: Room): Promise<Result> => {
+  const w = soleWinner(room.scores);
+  return update(rr(code), {
+    seed: rid(4), picks: null, last: null, target: 1, readyAt: serverTimestamp(), rounds: room.round,
+    ...(w === null ? {} : { [`series/${w}`]: room.wins[w] }),
+  }).then(ok, no('state'));
+};
 export const sendChat = (code: string, uid: string, nick: string, text: string): Promise<Result> =>
   push(rr(code, '/chat'), { uid, nick: nickOf(nick), text: String(text).trim().slice(0, 140), t: serverTimestamp() }).then(ok, no('chat'));

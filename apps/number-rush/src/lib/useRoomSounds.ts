@@ -12,7 +12,6 @@ export function useRoomSounds(room: Room | null, myMid: string | undefined): voi
     if (!was) return;
     const mySeat = room.players.find((p) => p.mid === myMid)?.seat ?? null;
     if (room.picks.length > was.picks) play(room.picks[room.picks.length - 1].seat === mySeat ? 'pick' : 'pickOther');
-    if (room.status === 'playing' && was.status !== 'playing') play('start');
     if (room.status === 'finished' && was.status !== 'finished') {
       const top = Math.max(...room.scores), winners = room.players.filter((p) => room.scores[p.seat] === top);
       play(winners.length > 1 || mySeat === null ? 'draw' : winners[0].seat === mySeat ? 'win' : 'lose', 0.4);

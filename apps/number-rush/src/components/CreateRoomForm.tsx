@@ -7,6 +7,7 @@ import { mk, validConfig } from '@/lib/game';
 import { saveNick } from '@/lib/identity';
 import { configured, whenUser } from '@/lib/firebase';
 import { createRoom } from '@/lib/roomApi';
+import { Spinner } from './Spinner';
 
 const PRESETS = [25, 49, 100, 200];
 
@@ -54,7 +55,7 @@ export default function CreateRoomForm({ nick }: { nick: string }) {
         1 2 3 4 5 <span className="u">6</span> 7 8 <span className="u">9</span> 10
       </p>
       <p className="msg" role="status">{cfg ? '✓ ' + t('create.hint', { n: m, r: cfg.rows, c: cfg.cols, p: players }) : t('create.err')}</p>
-      <button className="btn primary wide" disabled={!cfg || busy}>{busy ? t('create.busy') : t('create.btn')}</button>
+      <button className="btn primary wide" disabled={!cfg || busy} aria-busy={busy}>{busy && <Spinner />}{busy ? t('create.busy') : t('create.btn')}</button>
     </form>
   );
 }
