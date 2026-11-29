@@ -1,0 +1,22 @@
+export interface GameConfig { max: number; cols: number; rows: number; font: number; players: number }
+export interface Pick { n: number; seat: number; style: number; seed: number }
+export interface Player { mid: string; seat: number; nick: string; online: boolean }
+export interface ChatMsg { id: string; mid: string; nick: string; text: string; seat: number | null }
+export type Status = 'waiting' | 'playing' | 'finished';
+export interface Room {
+  code: string; cfg: GameConfig; seed: string; status: Status; target: number; picks: Pick[]; scores: number[];
+  players: Player[]; chat: ChatMsg[]; spectators: number; joined: boolean; nicks: Record<string, string>;
+}
+// Shape stored in Firebase (seats are strings: '0'..'7', or '-' for spectators).
+export interface RawPick { n: number; uid: string; seat: string; style: number; seed: number }
+export interface RawRoom {
+  cfg: { max: number; font: number; players: number }; seed: string; host: string; started: boolean; target?: number;
+  members?: Record<string, { nick: string; seat: string }>;
+  seats?: Record<string, string | null> | (string | null)[];
+  picks?: Record<string, RawPick | null> | (RawPick | null)[];
+  chat?: Record<string, { uid: string; nick: string; text: string }>;
+  presence?: Record<string, boolean>;
+}
+export type Result = { ok: true } | { error: string };
+export interface Item { n: number; x: number; y: number; rot: number; sz: number; w: number }
+export interface MarkShape { rot: number; w: number; paths: string[]; extra: string | null }

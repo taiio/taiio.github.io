@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { toRoom } from '../src/lib/roomState.ts';
+import type { RawRoom } from '../src/lib/types.ts';
+
+const base = (): RawRoom => ({
+  cfg: { max: 4, font: 2, players: 3 }, seed: 'ab12', host: 'A', started: false, target: 1,
+  members: { A: { nick: 'Lan', seat: '0' }, B: { nick: 'Bao', seat: '1' }, S: { nick: 'Spy', seat: '-' } },
+  seats: { 0: 'A', 1: 'B' },
+});
+test('waiting room: seats, spectators, joined flag', () => {
+  const r = toRoom('K7M2Q', base(), 'S');
+  assert.equal(r.status, 'waiting'); assert.deepEqual(r.players.map((p) => p.nick), ['Lan', 'Bao']);
+  assert.equal(r.spectators, 1); assert.equal(r.joined, true); assert.equal(toRoom('K7M2Q', base(), 'Z').joined, false);
+  assert.equal(r.cfg.cols, 2); assert.equal(r.cfg.rows, 2);
+});
+test('scores are counted from picks; finished when target passes the max', () => {
+  const v: RawRoom = { ...base(), started: true, target: 3, picks: [null, { n: 1, uid: 'A', seat: '0', style: 1, seed: 5 }, { n: 2, uid: 'B', seat: '1', style: 2, seed: 6 }] };
+  let r = toRoom('K7M2Q', v, 'A');
+  assert.equal(r.status, 'playing'); assert.deepEqual(r.scores, [1, 1, 0]); assert.equal(r.picks.length, 2); // array hole tolerated
+  r = toRoom('K7M2Q', { ...v, target: 5, picks: { 1: { n: 1, uid: 'A', seat: '0', style: 1, seed: 5 }, 2: { n: 2, uid: 'B', seat: '1', style: 2, seed: 6 }, 3: { n: 3, uid: 'A', seat: '0', style: 0, seed: 1 }, 4: { n: 4, uid: 'A', seat: '0', style: 3, seed: 2 } } }, 'A');
+  assert.equal(r.status, 'finished'); assert.deepEqual(r.scores, [3, 1, 0]);
+});
+test('a seat only counts when the member record agrees; presence marks online', () => {
+  const v: RawRoom = { ...base(), seats: { 0: 'A', 1: 'B', 2: 'S' }, presence: { A: true } };   // S claims seat 2 but is a spectator
+  const r = toRoom('K7M2Q', v, 'A');
+  assert.deepEqual(r.players.map((p) => p.mid), ['A', 'B']); assert.equal(r.players[0].online, true); assert.equal(r.players[1].online, false);
+});
+test('chat is ordered by key and tagged with the sender seat (null for spectators)', () => {
+  const r = toRoom('K7M2Q', { ...base(), chat: { '-b': { uid: 'S', nick: 'Spy', text: 'hi' }, '-a': { uid: 'A', nick: 'Lan', text: 'yo' } } }, 'A');
+  assert.deepEqual(r.chat.map((m) => [m.text, m.seat]), [['yo', 0], ['hi', null]]);
+});

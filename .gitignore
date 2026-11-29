@@ -1,0 +1,15 @@
+node_modules
+dist
+generated/apps.json
+.turbo
+*.local
+.DS_Store
+coverage
+*.tsbuildinfo
+.vite
+.deploy-worktree
+
+# env files: values live on your machine (.env / .env.local) and are baked into the build by Vite; only .env.example is committed
+.env
+.env.*
+!.env.example

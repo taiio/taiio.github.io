@@ -1,0 +1,8 @@
+{
+  "name": "Portfolio",
+  "slug": "portfolio",
+  "kind": "shell",
+  "basePath": "/",
+  "description": "Portfolio shell and application hub (served at the site root).",
+  "tags": []
+}

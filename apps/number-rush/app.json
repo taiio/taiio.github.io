@@ -1,0 +1,14 @@
+{
+  "name": "Number Rush Game",
+  "slug": "number-rush",
+  "description": "A simple game for rushing numbers.",
+  "tags": [
+    "Game",
+    "Rush",
+    "Numbers"
+  ],
+  "featured": true,
+  "priority": 1,
+  "icon": "icon.png",
+  "status": "live"
+}

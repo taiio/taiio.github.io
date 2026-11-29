@@ -1,0 +1,58 @@
+# Number Rush
+
+Multiplayer number-hunting game with a hand-drawn "colored pens on paper" look.
+Static Vite + React + TypeScript site (works on **GitHub Pages**) with **Firebase Realtime Database** for realtime play. No server of your own.
+
+## 1. Firebase setup (once)
+1. Create a project at <https://console.firebase.google.com> (free Spark plan is enough).
+2. **Build -> Authentication -> Get started**, then **Sign-in method -> Anonymous -> Enable -> Save.**
+3. **Build -> Realtime Database -> Create database** (pick a region, start in locked mode).
+4. **Realtime Database -> Rules:** paste `database.rules.json` and Publish (or `npx firebase deploy --only database`).
+5. **Project settings -> Your apps -> Web app (`</>`)**: copy the values into **`.env.local`** (start from `.env.example`).
+   There are no values in the code. Vite inlines the `VITE_FIREBASE_*` variables when you run `pnpm build` at the repo root,
+   which also checks they are set and that they ended up in the built files (see the root README).
+   `databaseURL` may be written with or without a trailing slash. A web config is not a secret once built into the site:
+   data is protected by `database.rules.json`, an HTTP-referrer restriction on the API key, and App Check.
+
+## 2. Run locally
+Needs Node 22.18+ (tests run TypeScript directly).
+```bash
+cp .env.example .env.local   # then fill it in
+pnpm install                 # from the repo root
+pnpm dev                     # in apps/number-rush -> http://localhost:5177/number-rush/  -> /vi or /en
+pnpm test                    # layout, marks, i18n, config, room-state tests
+pnpm typecheck
+```
+
+## 3. Deploy to GitHub Pages
+This app lives in the portfolio monorepo: `pnpm build` then `pnpm deploy` at the repo root (see the root README).
+It is served at `https://<user>.github.io/number-rush/`. The URL comes from `app.json` (`slug`, optional `basePath`)
+and `VITE_BASE_PATH`, which the root build sets.
+Client-side routing (react-router) needs a real `index.html` at each route on GitHub Pages, so `vite.config.ts` copies
+the built `index.html` into `/vi/`, `/vi/fonts/`, `/vi/marks/`, `/vi/room/` and the same for `/en/`.
+Firebase -> Authentication -> Settings -> Authorized domains -> add `<user>.github.io`.
+
+## How people play
+- **Home** has two tabs: *Create room* (highest number with quick picks, 2-8 players, handwriting with a live preview) and *Join room*.
+- After creating, the host sees the room code **big**, with **Copy code** / **Copy link** buttons that turn into "Copied ✓".
+- A friend opens *Join room* and types the 5-character code: as soon as it is valid and the room exists they **join automatically**
+  (as a spectator if the game already started or the room is full). Opening a shared link shows a small join panel instead.
+- The host presses **Start** when at least 2 players are seated.
+
+## Pages (under `/vi/` and `/en/`)
+`/:locale/` lobby, `/:locale/room/?c=CODE` room, `/:locale/fonts/` handwriting + 6/9 check, `/:locale/marks/` pen marks. `/` picks the language. Routes live in `src/App.tsx`.
+
+## How it works
+- **Rules, not the browser, decide.** A move is one atomic update (`picks/<n>`, `last`, `target`) accepted only if `n` is the current target, the writer owns a seat and the game started. Two people tapping the same number: first write wins ("Someone was faster").
+- **Scores are never stored**, they are counted from accepted picks. Spectators have no seat, so they cannot pick.
+- **Same board everywhere**: positions come from `layout(seed, config)` as percentages of the board. Grid size is derived from the highest number.
+- **6 vs 9**: numbers tilt at most 65 degrees and numbers containing 6 or 9 get a small underline.
+- **Sound** (`lib/sound.ts`): synthesised with Web Audio (pen scribble, wrong tap, start, win/lose/draw, chat). Speaker button mutes it.
+- **TypeScript strict**, typed translation keys (a missing vi/en key is a compile error).
+
+## Tests
+`pnpm test`, `pnpm typecheck`, and `pnpm test:rules` (security rules against the Firebase emulator; needs Java).
+
+## Known limits
+Rooms stay in your database until deleted. Enable Firebase App Check and quotas before a public launch.
+A player who leaves keeps their seat; there is no kick or seat hand-over.
