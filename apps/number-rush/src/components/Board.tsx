@@ -27,7 +27,7 @@ interface Props { cfg: GameConfig; seed: string; picks: Pick[]; animFrom: number
 // Paper board + pinch / wheel zoom + drag + minimap. Pure presentation: it never decides a result.
 export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong }: Props) {
   const t = useT(), vp = useRef<HTMLDivElement>(null), ptr = useRef(new Map<number, Pt>()), moved = useRef(false);
-  const st = useRef<View>({ s: 1, x: 0, y: 0, W: 1, H: 1 }), [z, setZ] = useState<View>(st.current);
+  const st = useRef<View>({ s: 0.95, x: 0, y: 0, W: 1, H: 1 }), [z, setZ] = useState<View>(st.current);
   const items = useMemo(() => layout(seed, cfg), [seed, cfg.max]); // eslint-disable-line react-hooks/exhaustive-deps
   const at = useMemo(() => new Map(items.map((i) => [i.n, i])), [items]);
   const byN = useMemo(() => new Map(picks.map((p, i) => [p.n, { p, i }])), [picks]);
@@ -36,17 +36,17 @@ export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong }
 
   const apply = useCallback((n: { s: number; x: number; y: number }) => {
     const el = vp.current; if (!el) return;
-    const W = el.clientWidth, H = el.clientHeight, s = clamp(n.s, 1, 4);
+    const W = el.clientWidth, H = el.clientHeight, s = clamp(n.s, 0.9, 4);
     st.current = { s, W, H, x: clamp(n.x, W - W * s, 0), y: clamp(n.y, H - H * s, 0) };
     setZ(st.current);
   }, []);
   const zoomAt = useCallback((f: number, cx: number, cy: number) => {
-    const { s, x, y } = st.current, s1 = clamp(s * f, 1, 4), k = s1 / s;
+    const { s, x, y } = st.current, s1 = clamp(s * f, 0.9, 4), k = s1 / s;
     apply({ s: s1, x: cx - (cx - x) * k, y: cy - (cy - y) * k });
   }, [apply]);
   const center = (f: number) => zoomAt(f, st.current.W / 2, st.current.H / 2);
 
-  useEffect(() => { apply({ s: 1, x: 0, y: 0 }); }, [seed, apply]); // new board -> fit
+  useEffect(() => { apply({ s: 0.95, x: 0, y: 0 }); }, [seed, apply]); // new board -> fit
   useEffect(() => {
     const el = vp.current; if (!el) return;
     const wheel = (e: WheelEvent) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const r = el.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top); };
@@ -86,8 +86,8 @@ export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong }
   return (
     <div>
       <div className="row zoom" role="group" aria-label="Zoom">
-        <button type="button" className="btn" onClick={() => center(1 / 1.4)} aria-label={t('zoom.out')}>−</button>
-        <button type="button" className="btn" onClick={() => center(1.4)} aria-label={t('zoom.in')}>+</button>
+        <button type="button" className="btn" onClick={() => center(0.99)} aria-label={t('zoom.out')}>−</button>
+        <button type="button" className="btn" onClick={() => center(1.01)} aria-label={t('zoom.in')}>+</button>
         <button type="button" className="btn" onClick={() => apply({ s: 1, x: 0, y: 0 })}>{t('zoom.fit')}</button>
         <span className="zl">{Math.round(z.s * 100)}%</span>
         <span className="hint">{t('zoom.hint')}</span>
