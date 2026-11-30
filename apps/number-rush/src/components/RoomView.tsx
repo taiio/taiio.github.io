@@ -54,7 +54,7 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
   }, [finished, closed]);
 
   if (error) return <section className="page card narrow"><p>{t(error === 'config' ? 'cfg.missing' : error === 'auth' ? 'auth.fail' : 'room.missing')}</p><Link className="btn" to={`/${locale}/`}>{t('room.back')}</Link></section>;
-  if (me === undefined || !room || !cfg || (me === null && auto && !autoFail)) return <section className="page"><p className="sub" role="status">{me === null ? t('room.joining') : t('room.loading')}<Dots /></p></section>;
+  if (me === undefined || !room || !cfg || (me === null && auto && !autoFail)) return <section className="page loading"><p className="sub" role="status">{me === null ? t('room.joining') : t('room.loading')}<Dots /></p></section>;
 
   if (me === null) {
     const canPlay = room.status === 'waiting' && room.players.length < room.cfg.players;

@@ -8,7 +8,8 @@ main{max-width:960px;margin:0 auto;padding:12px 16px 72px}
 a{color:inherit}h1,h2{font-family:var(--head);line-height:1.15;margin:0 0 6px}h1{font-size:clamp(2.2rem,8vw,3.4rem)}h2{font-size:1.4rem}
 .hand{font-family:var(--head)}.lead{font-size:1.2rem;margin:4px 0}.sub,.note{color:var(--muted);max-width:62ch}.under{display:block;width:150px;height:10px;margin-bottom:10px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
-.page{margin-top:10px}.narrow{max-width:460px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page{margin-top:10px}.narrow{max-width:460px;text-align:center}.card.narrow{margin-inline:auto}   /* .card sets margin:0 later in this file, so it needs the extra specificity */.narrow .f{text-align:left}
+.loading{min-height:50svh;display:grid;place-items:center;text-align:center}.loading .sub{margin:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* header */
 .top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;max-width:960px;margin:0 auto;padding:12px 16px 0}
 .logo{font-family:var(--head);font-weight:700;font-size:1.4rem;text-decoration:none}
@@ -41,7 +42,10 @@ a{color:inherit}h1,h2{font-family:var(--head);line-height:1.15;margin:0 0 6px}h1
 .btn.copy{min-width:9.5em}.btn.copy.done{background:var(--ok);border-color:var(--ok);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.center{justify-content:center}
 /* home: tabs */
-.homebox{max-width:520px;margin-top:14px}
+/* home: everything centred, the form column never wider than 520px */
+.home{display:flex;flex-direction:column;align-items:center;text-align:center}
+.home .sub{margin-inline:auto}
+.homebox{width:100%;max-width:520px;margin:14px auto 0;text-align:left}
 .tabs{display:flex;gap:4px;margin-top:6px}
 .tab{flex:1;font-family:var(--hand);font-size:1.2rem;min-height:46px;padding:4px 12px;background:none;color:#5e5d57;border:2px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;cursor:pointer}
 .tab.on{background:var(--paper);color:var(--ink);border-color:var(--ink);position:relative;z-index:1;margin-bottom:-2px}
@@ -49,7 +53,7 @@ a{color:inherit}h1,h2{font-family:var(--head);line-height:1.15;margin:0 0 6px}h1
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
 .pickchip{font-family:var(--hand);font-size:1rem;padding:2px 12px;min-height:34px;background:none;border:2px solid var(--line);border-radius:var(--blob2);cursor:pointer;color:var(--ink)}.pickchip.on{border-color:var(--ink);background:#fff}
 .seg{border:0;padding:0;margin:0 0 8px}.seg legend{font-family:var(--hand);font-size:1.1rem;padding:0;margin-bottom:4px}
-.segrow{display:flex;gap:4px}.segbtn{flex:1;min-height:44px;font-family:var(--hand);font-size:1.3rem;background:none;border:2px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink)}.segbtn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.segrow{display:flex;flex-wrap:wrap;gap:4px}.segbtn{flex:1;min-width:44px;min-height:44px;font-family:var(--hand);font-size:1.3rem;background:none;border:2px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink)}.segbtn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .sample{margin:0 0 6px;font-size:1.8rem;line-height:1.4;overflow-wrap:anywhere}.sample .u{position:relative}
 .code{text-transform:uppercase;letter-spacing:.35em;text-align:center;font:700 1.6rem var(--head)!important}.code.found{border-color:var(--ok)!important}.code.missing{border-color:var(--bad)!important}
 /* room */
@@ -106,3 +110,13 @@ dialog{background:var(--paper);color:var(--ink);border:2px solid var(--ink);bord
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:12px}
 .tile{font:inherit;background:var(--paper);border:1px dashed var(--muted);border-radius:10px;padding:8px;text-align:center;cursor:pointer;color:var(--ink)}
 .tc{position:relative;aspect-ratio:1;display:grid;place-items:center;font-family:var(--hand);font-size:2.6rem}.tc span{position:relative;z-index:2}.tile small{color:var(--muted)}
+
+/* small screens: header stacks and centres, forms use the full width */
+@media(max-width:560px){
+  main{padding-inline:12px}
+  .top{justify-content:center;text-align:center;padding-inline:12px}
+  .top nav{order:3;flex:1 0 100%;justify-content:center}
+  .card{padding:12px}
+  .tab{font-size:1.1rem;padding:4px 6px}
+  .home .lead{font-size:1.1rem}
+}

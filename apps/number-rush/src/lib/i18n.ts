@@ -46,7 +46,7 @@ const en = {
 export type Key = keyof typeof en;
 // Typed as Record<Key, string>: a missing or extra Vietnamese key is a compile error.
 const vi: Record<Key, string> = {
-  'app.title': 'Number Rush', 'nav.home': 'Trang chủ', 'nav.fonts': 'Kiểu chữ', 'nav.marks': 'Nét khoanh',
+  'app.title': 'Đua Số', 'nav.home': 'Trang chủ', 'nav.fonts': 'Kiểu chữ', 'nav.marks': 'Nét khoanh',
   'home.tag': 'Khoanh tròn các con số trên giấy trước mọi người.',
   'home.how': 'Tìm 1, 2, 3… theo thứ tự. Ai khoanh được số đó trước sẽ ghi một điểm.',
   'nick': 'Biệt danh', 'nick.ph': 'Tên của bạn',
