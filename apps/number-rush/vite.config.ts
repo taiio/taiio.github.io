@@ -23,7 +23,7 @@ const FALLBACK_BASE = "/number-rush/";
  * exactly the URLs the previous static export produced, which keeps already-shared room links working.
  * Add a route to src/App.tsx? Add its folder name to ROUTES.
  */
-const ROUTES = ["", "fonts", "marks", "room"];
+const ROUTES = ["", "fonts", "marks", "room", "privacy", "data-deletion"];
 
 function routeFolders(): Plugin {
   let outDir = "";
@@ -48,19 +48,39 @@ function routeFolders(): Plugin {
   };
 }
 
-export default defineConfig({
-  base: process.env.VITE_BASE_PATH ?? FALLBACK_BASE,
-  plugins: [react(), routeFolders()],
-  resolve: {
-    alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
+/**
+ * Facebook Instant Games bundle (`vite build --mode facebook`, driven by `pnpm facebook` at the repo root):
+ * relative asset paths (Facebook serves the zip from its own CDN), the Instant Games SDK script, and the
+ * fbapp-config.json that Facebook requires at the zip root. The router is kept in memory (see src/main.tsx).
+ */
+const FB_SDK = "https://connect.facebook.net/en_US/fbinstant.8.0.js";
+function facebookBundle(): Plugin {
+  return {
+    name: "facebook-bundle",
+    transformIndexHtml: () => [{ tag: "script", attrs: { src: FB_SDK }, injectTo: "head-prepend" }],
+    generateBundle() {
+      const config = { instant_games: { navigation_menu_version: "NAV_BAR", orientation: "PORTRAIT", override_web_orientation: "LANDSCAPE" } };
+      this.emitFile({ type: "asset", fileName: "fbapp-config.json", source: JSON.stringify(config, null, 2) + "\n" });
     },
-  },
-  build: {
-    outDir: "dist",
-    emptyOutDir: true,
-  },
-  server: {
-    port: 5177,
-  },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const facebook = mode === "facebook";
+  return {
+    base: facebook ? "./" : (process.env.VITE_BASE_PATH ?? FALLBACK_BASE),
+    plugins: [react(), facebook ? facebookBundle() : routeFolders()],
+    resolve: {
+      alias: {
+        "@": fileURLToPath(new URL("./src", import.meta.url)),
+      },
+    },
+    build: {
+      outDir: facebook ? "dist-facebook" : "dist",
+      emptyOutDir: true,
+    },
+    server: {
+      port: 5177,
+    },
+  };
 });

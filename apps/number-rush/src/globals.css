@@ -120,3 +120,22 @@ dialog{background:var(--paper);color:var(--ink);border:2px solid var(--ink);bord
   .tab{font-size:1.1rem;padding:4px 6px}
   .home .lead{font-size:1.1rem}
 }
+
+/* footer + legal pages */
+.foot{max-width:960px;margin:0 auto;padding:0 16px 56px;text-align:center;font-size:.9rem;color:var(--muted)}
+.legal{max-width:720px;margin-inline:auto}.legal h2{font-size:1.25rem;margin:18px 0 4px}.legal p{margin:6px 0;line-height:1.55}
+
+/* focus mode: the arena (target + scores + board) fills the screen, like a video's full screen */
+.vpfit{display:contents}
+html.focus-lock{overflow:hidden}
+.arena.is-focus{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:2px;padding:8px 10px 6px;background:var(--paper);overflow:hidden}
+.is-focus .hud{flex:none;flex-wrap:nowrap;margin:0;gap:8px 14px}
+.is-focus .target strong{font-size:clamp(2.4rem,8vw,3.6rem)}.is-focus .target small:last-child{display:none}
+.is-focus .players{flex-wrap:nowrap;overflow-x:auto}
+.is-focus .bar{flex:none;margin:0 0 2px}
+.is-focus .boardwrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.is-focus .zoom{flex:none;min-height:0;margin:2px 0}.is-focus .hint{display:none}.is-focus .mini{width:48px}
+.is-focus .vpfit{display:grid;place-items:center;flex:1;min-height:0;container-type:size}
+.is-focus .vp{width:min(100cqw,calc(var(--ar,1)*100cqh))}
+.is-focus .status{flex:none;min-height:1.2em;margin:2px 0 0;font-size:.95rem}
+.focusbtn{margin-right:4px}

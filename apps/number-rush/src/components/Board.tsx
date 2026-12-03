@@ -5,6 +5,7 @@ import { useT } from './I18nProvider';
 import { boardAspect, layout, needsCue } from '@/lib/game';
 import { PENS } from '@/lib/pens';
 import { fontStack } from '@/lib/fonts';
+import { glyphOf, measureGlyph } from '@/lib/glyphs';
 import type { GameConfig, Item, Pick } from '@/lib/types';
 
 interface View { s: number; x: number; y: number; W: number; H: number }
@@ -41,13 +42,20 @@ const Cell = memo(function Cell({ it, pick, draw, wrong, onPick }: { it: Item; p
   );
 });
 
-interface Props { cfg: GameConfig; seed: string; picks: Pick[]; animFrom: number; onPick: (n: number) => void; wrong: Wrong | null }
+interface Props { cfg: GameConfig; seed: string; picks: Pick[]; animFrom: number; onPick: (n: number) => void; wrong: Wrong | null; focus: boolean; onFocusChange: (on: boolean) => void }
 
 // Paper board + pinch / wheel zoom + drag + minimap. Pure presentation: it never decides a result.
-export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong }: Props) {
+export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong, focus, onFocusChange }: Props) {
   const t = useT(), vp = useRef<HTMLDivElement>(null), ptr = useRef(new Map<number, Pt>()), moved = useRef(false);
   const st = useRef<View>({ s: 1, x: 0, y: 0, W: 1, H: 1 }), [z, setZ] = useState<View>(st.current);
-  const items = useMemo(() => layout(seed, cfg), [seed, cfg.max]); // eslint-disable-line react-hooks/exhaustive-deps
+  // How big a digit really is in this room's font: the numbers are sized from it so even Rock Salt / Homemade Apple do not overlap.
+  const [glyph, setGlyph] = useState(() => glyphOf(cfg.font));
+  useEffect(() => {
+    let live = true;
+    void measureGlyph(cfg.font).then((g) => { if (live) setGlyph(g); });
+    return () => { live = false; };
+  }, [cfg.font]);
+  const items = useMemo(() => layout(seed, cfg, glyph), [seed, cfg.max, glyph]); // eslint-disable-line react-hooks/exhaustive-deps
   const at = useMemo(() => new Map(items.map((i) => [i.n, i])), [items]);
   const byN = useMemo(() => new Map(picks.map((p, i) => [p.n, { p, i }])), [picks]);
   const pickRef = useRef(onPick); pickRef.current = onPick;
@@ -69,6 +77,28 @@ export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong }
   };
 
   useEffect(() => { apply({ s: 1, x: 0, y: 0 }); }, [seed, apply]); // new board -> fit
+
+  // Focus mode (like a video's full screen): the arena fills the screen, the page behind it stops scrolling, Esc leaves.
+  const fullscreen = useRef(false);
+  const toggleFocus = () => {
+    if (focus) { onFocusChange(false); if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); return; }
+    onFocusChange(true);
+    // Real browser full screen when allowed (not on iPhones, not in every iframe); the CSS focus view works without it.
+    void document.documentElement.requestFullscreen().then(() => { fullscreen.current = true; }, () => {});
+  };
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => apply({ s: 1, x: 0, y: 0 }));   // the frame changed size: fit again
+    if (!focus) return () => cancelAnimationFrame(raf);
+    document.documentElement.classList.add('focus-lock');
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onFocusChange(false); };
+    const fs = () => { if (!document.fullscreenElement && fullscreen.current) { fullscreen.current = false; onFocusChange(false); } };
+    addEventListener('keydown', key); document.addEventListener('fullscreenchange', fs);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.documentElement.classList.remove('focus-lock');
+      removeEventListener('keydown', key); document.removeEventListener('fullscreenchange', fs);
+    };
+  }, [focus, apply, onFocusChange]);
   useEffect(() => {
     const el = vp.current; if (!el) return;
     const wheel = (e: WheelEvent) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const r = el.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top); };
@@ -105,8 +135,9 @@ export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong }
 
   const ar = boardAspect(cfg), zoomed = z.s > 1.01;
   return (
-    <div>
+    <div className="boardwrap">
       <div className="row zoom" role="group" aria-label="Zoom">
+        <button type="button" className="btn primary focusbtn" aria-pressed={focus} onClick={toggleFocus}>{focus ? '⤡ ' + t('focus.exit') : '⤢ ' + t('focus.enter')}</button>
         <StepButton label={t('zoom.out')} onStep={() => step(-STEP)}>−</StepButton>
         <StepButton label={t('zoom.in')} onStep={() => step(STEP)}>+</StepButton>
         <button type="button" className="btn" onClick={() => apply({ s: 1, x: 0, y: 0 })}>{t('zoom.fit')}</button>
@@ -114,12 +145,13 @@ export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong }
         <span className="hint">{t('zoom.hint')}</span>
         {zoomed && (
           // Mini map lives in the toolbar, not on top of the board: it used to hide the bottom-right numbers.
-          <div className="mini" aria-hidden="true" style={{ height: `${64 / ar}px` }} onPointerDown={jump} onPointerMove={(e: ReactPointerEvent<HTMLDivElement>) => { if (e.buttons) jump(e); }}>
+          <div className="mini" aria-hidden="true" style={{ aspectRatio: ar }} onPointerDown={jump} onPointerMove={(e: ReactPointerEvent<HTMLDivElement>) => { if (e.buttons) jump(e); }}>
             <i style={{ left: `${(-z.x / z.W / z.s) * 100}%`, top: `${(-z.y / z.H / z.s) * 100}%`, width: `${100 / z.s}%`, height: `${100 / z.s}%` }} />
             {picks.map((p) => { const a = at.get(p.n); return a ? <b key={p.n} style={{ left: `${a.x}%`, top: `${a.y}%`, background: PENS[p.seat].color }} /> : null; })}
           </div>
         )}
       </div>
+      <div className="vpfit">
       <div ref={vp} className={'vp' + (zoomed ? ' zoomed' : '')} style={{ '--ar': ar, aspectRatio: ar } as CSSProperties} onPointerDown={down} onPointerMove={move}>
         <div className="board" style={{ aspectRatio: ar, fontFamily: fontStack(cfg.font), transform: `translate(${z.x}px,${z.y}px) scale(${z.s})` }}>
           {items.map((it) => {
@@ -127,6 +159,7 @@ export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong }
             return <Cell key={it.n} it={it} pick={e?.p} draw={e ? e.i >= animFrom : false} wrong={wrong && wrong.n === it.n ? wrong.k : 0} onPick={press} />;
           })}
         </div>
+      </div>
       </div>
     </div>
   );

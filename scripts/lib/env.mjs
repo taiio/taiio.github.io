@@ -10,6 +10,7 @@
  * Each app lists the variables it needs in apps/<slug>/.env.example; a line ending in "# optional" may be absent.
  * Only variable NAMES are ever printed, never values.
  */
+import fg from "fast-glob";
 import fs from "fs-extra";
 import path from "node:path";
 
@@ -67,12 +68,30 @@ export async function loadAppEnv(appDir, mode = "production", prefix = "VITE_") 
 }
 
 /** Required variables of an app (from .env.example) + what the build would see. null when the app needs none. */
-export async function envRequirements(app) {
+export async function envRequirements(app, mode = "production") {
   const examplePath = path.join(app.dir, ".env.example");
   if (!(await fs.pathExists(examplePath))) return null;
   const needed = requiredKeys(await fs.readFile(examplePath, "utf8"), `${app.slug}/.env.example`);
   if (needed.length === 0) return null;
-  return { needed, ...(await loadAppEnv(app.dir)) };
+  return { needed, ...(await loadAppEnv(app.dir, mode)) };
 }
 
 export const isMissing = (v) => !v || !v.trim() || v.includes("PASTE_");
+
+/**
+ * Required variables whose value is NOT inside the built files of `dir` (names only).
+ * Returns null when `dir` holds no built JS/HTML at all.
+ * Vite replaces import.meta.env.VITE_X with a string literal, so look for the whole literal ("value"), not a
+ * substring: a project id is a substring of the auth domain and database URL and would "match" by accident.
+ * An app may trim a trailing slash (e.g. databaseURL), so the value without it counts too.
+ */
+export async function missingInBundle(req, dir) {
+  const files = await fg("**/*.{js,mjs,html}", { cwd: dir, absolute: true });
+  if (files.length === 0) return null;
+  const bundle = (await Promise.all(files.map((f) => fs.readFile(f, "utf8")))).join("\n");
+  const hasLiteral = (v) => ['"', "'", "`"].some((q) => bundle.includes(`${q}${v}${q}`));
+  return req.needed.filter((k) => {
+    const v = req.env.get(k);
+    return isMissing(v) || (!hasLiteral(v.trim()) && !hasLiteral(v.trim().replace(/\/+$/, "")));
+  });
+}

@@ -33,24 +33,3 @@ export const appRegistry: AppRegistryEntry[] = Object.values(manifestModules)
     if (pa !== pb) return pa - pb;
     return a.name.localeCompare(b.name);
   });
-
-export const featuredApps: AppRegistryEntry[] = appRegistry.filter((app) => app.featured);
-
-export function getAllTags(): string[] {
-  const tags = new Set<string>();
-  appRegistry.forEach((app) => app.tags.forEach((tag) => tags.add(tag)));
-  return Array.from(tags).sort();
-}
-
-export function searchApps(query: string, tag?: string | null): AppRegistryEntry[] {
-  const q = query.trim().toLowerCase();
-  return appRegistry.filter((app) => {
-    const matchesQuery =
-      q.length === 0 ||
-      app.name.toLowerCase().includes(q) ||
-      app.description.toLowerCase().includes(q) ||
-      app.tags.some((t) => t.toLowerCase().includes(q));
-    const matchesTag = !tag || app.tags.includes(tag);
-    return matchesQuery && matchesTag;
-  });
-}

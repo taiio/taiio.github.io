@@ -8,32 +8,18 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
-    "lint:fix": "eslint . --ext .ts,.tsx --fix",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "node --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "react": "catalog:",
-    "react-dom": "catalog:",
-    "three": "catalog:"
+    "react-dom": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@types/three": "^0.185.1",
-    "@typescript-eslint/eslint-plugin": "^8.65.0",
-    "@typescript-eslint/parser": "^8.65.0",
     "@vitejs/plugin-react": "catalog:",
-    "eslint": "^8.57.1",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.3",
-    "jsdom": "^29.1.1",
     "typescript": "catalog:",
-    "vite": "catalog:",
-    "vitest": "^4.1.10"
+    "vite": "catalog:"
   }
 }

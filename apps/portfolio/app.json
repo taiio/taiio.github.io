@@ -3,6 +3,6 @@
   "slug": "portfolio",
   "kind": "shell",
   "basePath": "/",
-  "description": "Portfolio shell and application hub (served at the site root).",
+  "description": "Portfolio: a terminal-style page at the site root that lists the apps.",
   "tags": []
 }

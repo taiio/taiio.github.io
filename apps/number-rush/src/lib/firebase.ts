@@ -1,8 +1,10 @@
 import { getApps, initializeApp } from 'firebase/app';
 import type { FirebaseApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, signInAnonymously } from 'firebase/auth';
-import type { User } from 'firebase/auth';
+import { browserLocalPersistence, getAuth, inMemoryPersistence, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged, signInAnonymously } from 'firebase/auth';
+import type { Auth, User } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';
+import type { Database } from 'firebase/database';
+import { isFacebook } from '../platform/facebook.ts';
 import { firebaseConfig } from '../config/firebase.ts';
 
 // The app needs these five. A value that is empty or still says PASTE_ counts as missing.
@@ -11,10 +13,19 @@ const values: Record<string, string | undefined> = firebaseConfig;
 export const missingConfig: string[] = REQUIRED.filter((k) => { const v = values[k]; return !v || v.includes('PASTE_'); });
 export const configured = missingConfig.length === 0;
 
-let app: FirebaseApp | undefined;
+// Inside Facebook the game runs in a sandboxed iframe where browser storage can be blocked: fall back to memory
+// (the player then gets a new anonymous identity per session) instead of failing to sign in.
+const authOf = (a: FirebaseApp): Auth => isFacebook
+  ? initializeAuth(a, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] })
+  : getAuth(a);
+
+let cached: { auth: Auth; db: Database } | undefined;
 export function fb() {
-  app ??= getApps()[0] ?? initializeApp(firebaseConfig);
-  return { auth: getAuth(app), db: getDatabase(app) };
+  if (!cached) {
+    const app = getApps()[0] ?? initializeApp(firebaseConfig);
+    cached = { auth: authOf(app), db: getDatabase(app) };
+  }
+  return cached;
 }
 // Anonymous sign-in = "no registration": every browser gets its own uid.
 export function whenUser(): Promise<User> {

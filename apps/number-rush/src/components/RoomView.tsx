@@ -5,6 +5,7 @@ import Board from './Board';
 import type { Wrong } from './Board';
 import ChatWidget from './ChatWidget';
 import CopyButton from './CopyButton';
+import ShareRoom from './ShareRoom';
 import { useLocale, useT } from './I18nProvider';
 import { Dots, Spinner } from './Spinner';
 import { useRoom } from '@/lib/useRoom';
@@ -20,7 +21,7 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
   const t = useT(), locale = useLocale(), { room, error, me, online, animFrom, offset, join, act } = useRoom(code);
   const cd = useCountdown(room?.readyAt ?? null, offset);
   const [joining, runJoin] = useBusy(), [rematching, runRematch] = useBusy();
-  const [msg, setMsg] = useState(''), [wrong, setWrong] = useState<Wrong | null>(null), [note, setNote] = useState('');
+  const [msg, setMsg] = useState(''), [wrong, setWrong] = useState<Wrong | null>(null), [note, setNote] = useState(''), [focus, setFocus] = useState(false);
   const [nick, setNick] = useState(''), [closed, setClosed] = useState(false), [autoFail, setAutoFail] = useState(false);
   const dlg = useRef<HTMLDialogElement>(null), tried = useRef(false);
   useEffect(() => setNick(getNick()), []);
@@ -76,7 +77,6 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
   const nameOf = (p: Player) => p.nick + (p.mid === me.mid ? ' ' + t('you') : '');
   const counting = room.status !== 'waiting' && cd.counting, full = room.players.length >= room.cfg.players;
   const phase = room.status === 'waiting' ? 'waiting' : counting ? 'countdown' : room.status;
-  const shareLink = () => `${location.origin}${location.pathname}?c=${room.code}`;
 
   pickRef.current = async (n: number) => {
     if (seat === null) { play('wrong'); return setMsg(t('pick.spectator')); }
@@ -102,7 +102,7 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
     <section className="page">
       <div className="rhead">
         <span className="chip">{t('room.code')} <b>{room.code}</b></span>
-        {room.status !== 'waiting' && <CopyButton small text={shareLink} label={t('copy.link')} />}
+        {room.status !== 'waiting' && <ShareRoom small code={room.code} />}
         {phase !== 'waiting' && <span className="chip">{t('round', { n: room.round })}</span>}
         <span className="chip">{t(phase === 'waiting' ? 'status.waiting' : phase === 'countdown' ? 'status.countdown' : phase === 'playing' ? 'status.playing' : 'status.finished')}</span>
         <span className="chip" role="status">{online ? t('conn.on') : t('conn.off')}</span>
@@ -117,7 +117,7 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
           <div className="bigcode" aria-label={`${t('room.code')} ${room.code.split('').join(' ')}`}>{room.code}</div>
           <div className="row center">
             <CopyButton text={room.code} label={t('copy.code')} />
-            <CopyButton text={shareLink} label={t('copy.link')} />
+            <ShareRoom code={room.code} />
           </div>
           <h2>{t('seats', { n: room.players.length, max: room.cfg.players })}</h2>
           <ul className="seats">
@@ -145,15 +145,15 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
           <p className="msg">{t('cd.title')}</p>
         </div>
       ) : (
-        <>
+        <div className={'arena' + (focus ? ' is-focus' : '')}>
           <div className="hud">
             <div className="target"><small>{t('find')}</small><strong>{finished ? '✓' : room.target}</strong><small>{t('progress', { n: Math.min(room.target - 1, room.cfg.max), max: room.cfg.max })}</small></div>
             {playersStrip}
           </div>
           <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={room.cfg.max} aria-valuenow={room.target - 1}><i style={{ width: `${((room.target - 1) / room.cfg.max) * 100}%` }} /></div>
-          <Board cfg={cfg} seed={room.seed} picks={picks} animFrom={animFrom} onPick={stablePick} wrong={wrong} />
+          <Board cfg={cfg} seed={room.seed} picks={picks} animFrom={animFrom} onPick={stablePick} wrong={wrong} focus={focus} onFocusChange={setFocus} />
           <p className="status" role="status" aria-live="polite">{msg}</p>
-        </>
+        </div>
       )}
 
       <ChatWidget chat={room.chat} meMid={me.mid} onSend={(text) => { void act('chat', { text }); }} />

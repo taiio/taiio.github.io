@@ -37,6 +37,16 @@ Each app has its own `package.json`, `vite.config.ts` and `app.json`:
 
 The build passes `VITE_BASE_PATH` (`"/x/"`) to every app; each `vite.config.ts` uses it as `base`.
 
+## The portfolio page (apps/portfolio)
+
+The site root is a black terminal page. It boots with a streaming "hacking" log over falling code, prints an ASCII banner of your name,
+types `whoami`, `cat about.txt`, `ls -l apps/`, `cat contact.txt` by itself, then gives a real prompt: `help`, `ls`, `open <app>`, `skills`,
+`experience`, `contact`, `clear`... (history with the arrow keys). The apps listed come from each `apps/*/app.json`, with clickable URLs.
+Any key or tap skips the intro; with "reduce motion" everything is printed at once and nothing falls. The speed is one constant (`PACE`) in `Terminal.tsx`.
+**All personal content is in one file: `apps/portfolio/src/data/resume.ts`** (replace every "Your ..." placeholder).
+It has two runtime dependencies (react, react-dom): no 3D, router, theme or UI library, no web fonts, no ESLint/Vitest/jsdom.
+What it prints is plain data in `src/lib/script.ts`, tested with `node --test`.
+
 ## Commands
 
 ```bash
@@ -51,6 +61,7 @@ pnpm build               # check env → build portfolio + all apps → dist/ �
 pnpm verify-build        # is the required env really inside dist/? (also runs inside `pnpm build` and `pnpm deploy`)
 pnpm preview             # serve dist/
 pnpm deploy              # verify dist/, then push it to the deploy repo (see below)
+pnpm facebook            # build number-rush alone as a Facebook Instant Game bundle (zip), see "Facebook Instant Games"
 ```
 
 ## Deployment
@@ -68,6 +79,49 @@ override them. `pnpm deploy` refuses to push when `dist/` is missing its env val
 folder (`/caro/`, `/number-rush/vi/room/`, …).
 
 If you want typecheck/tests before every release, run `pnpm typecheck && pnpm test && pnpm build && pnpm deploy`.
+
+## Facebook Instant Games (number-rush)
+
+`pnpm facebook` builds **only** number-rush as an Instant Game: `vite build --mode facebook` (relative paths, Instant Games SDK 8.0
+script, `fbapp-config.json`, in-memory router), then checks the bundle and writes `dist-facebook/number-rush-<timestamp>.zip`.
+
+```bash
+pnpm facebook                # build + check + zip
+pnpm facebook --upload       # ...and upload the zip (Graph API), needs FB_APP_ID + FB_ACCESS_TOKEN
+pnpm facebook --no-build     # re-check and re-zip the last build
+```
+
+What it checks before zipping: the Firebase env is set **and is inside the built files** (it is baked in, exactly like the web build),
+`index.html` + `fbapp-config.json` are at the zip root, the SDK script is present, and no asset path is absolute.
+It also prints the domains Facebook must allowlist (see 2 below).
+
+**One-time setup on Facebook**
+
+1. developers.facebook.com → Create App → add the **Instant Games** product (Meta may require its Approved Partner Program).
+2. New games must use **Network Enabled Zero Permissions**. The game talks to Firebase, so Meta must allowlist the domains printed by
+   `pnpm facebook` (Firebase database host, `identitytoolkit.googleapis.com`, `securetoken.googleapis.com`). Meta's guide says the allowlist
+   is requested through your partner manager / developer support (a self-serve tool was announced). Without it the game cannot connect.
+3. Fonts: Google Fonts are not allowlisted by default, so the Facebook build uses the fallback handwriting fonts. To use the real ones,
+   get `fonts.googleapis.com` and `fonts.gstatic.com` allowlisted too and put `VITE_FB_GOOGLE_FONTS=1` in `apps/number-rush/.env.facebook`.
+4. Legal pages Facebook asks for are part of the game and deployed with the site (set `VITE_CONTACT_EMAIL` in `apps/number-rush/.env.local` first;
+   `pnpm build` stops if it is missing). With the site at `https://<user>.github.io/`:
+   - Privacy policy URL: `https://<user>.github.io/number-rush/en/privacy/` (Vietnamese: `/vi/privacy/`)
+   - Data deletion instructions URL: `https://<user>.github.io/number-rush/en/data-deletion/` (Vietnamese: `/vi/data-deletion/`)
+   Paste them in App Dashboard → Settings → Basic. The text describes what the game really stores (`src/lib/legal.ts`): update it if that changes.
+5. Fill in Audience details (IARC), icon 800×800, covers 1200×630 and 1080×1080, gameplay video, then submit for review.
+
+**Every release**
+
+```bash
+pnpm facebook                # → dist-facebook/number-rush-….zip
+```
+Upload it in App Dashboard → Instant Games → Web Hosting → Upload Version, stage it for testing (beaker icon), play it, then push to production.
+`pnpm facebook --upload` does the upload for you: put `FB_APP_ID=…` and `FB_ACCESS_TOKEN=…` in a git-ignored `.env.facebook` at the repo root
+(or export them). Use a System User token so it does not expire. Staging and pushing to production stay manual on purpose.
+
+How the game behaves inside Facebook: the player is signed in by Facebook (no login screen), the lobby shows **Invite friends** instead of
+a link (the friend who opens the invite lands in the room), the game starts in the player's Facebook language, and there is no player
+name/photo from Facebook: players still type a nickname. The page URL is not ours inside Facebook, so a reload starts from the lobby.
 
 ## Config and env (Firebase etc.)
 
@@ -105,7 +159,7 @@ Both guards pick it up automatically.
 ## Shared dependency versions
 
 `pnpm-workspace.yaml` has a `catalog:` with one version for every library used by more than one app: react,
-react-dom, three, vite, @vitejs/plugin-react, typescript, @types/node, @types/react,
+react-dom, vite, @vitejs/plugin-react, typescript, @types/node, @types/react,
 @types/react-dom and firebase. Apps write `"react": "catalog:"`. Upgrade once, in one place, then `pnpm install`.
 A dependency used by a single app (e.g. `react-router-dom` in number-rush) keeps its own version in that app; move it
 into the catalog as soon as a second app uses it. pnpm stores each version once on disk and links it into every app.

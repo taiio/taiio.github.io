@@ -1,3 +1,6 @@
+import { fontScale } from './fonts.ts';
+import { DEFAULT_GLYPH } from './glyphs.ts';
+import type { Glyph } from './glyphs.ts';
 import { h, rng, shuffle } from './rng.ts';
 import type { GameConfig, Item } from './types.ts';
 
@@ -18,16 +21,28 @@ export const PAD = 0.4;
 /** width / height of the whole board, margin included. */
 export const boardAspect = (c: GameConfig): number => (c.cols + 2 * PAD) / (c.rows + 2 * PAD);
 
+// How much of a cell's pitch a tilted number may fill (the size of a digit comes from the font: see glyphs.ts).
+//  Jitter is +-0.1 cell, so neighbours are always >= 0.8 cell apart: 0.76 leaves a gap.
+export const FILL = 0.76;
+/** Width and height (as a fraction of the font size) of a number's bounding box after it is tilted by `rot` degrees. */
+export function tiltedBox(digits: number, rot: number, glyph: Glyph = DEFAULT_GLYPH): { w: number; h: number } {
+  const c = Math.abs(Math.cos((rot * Math.PI) / 180)), s = Math.abs(Math.sin((rot * Math.PI) / 180)), gw = digits * glyph.w;
+  return { w: gw * c + glyph.h * s, h: gw * s + glyph.h * c };
+}
+
 // Positions are percentages of the board, so every device draws the same board.
-export function layout(seed: string, cfg: GameConfig): Item[] {
+// A number's size is capped so its tilted box fits inside its own cell: wide numbers (100, 256...) get smaller and tilt less.
+export function layout(seed: string, cfg: GameConfig, glyph: Glyph = DEFAULT_GLYPH): Item[] {
   const r = rng(h('L' + seed + cfg.max));
   const order = shuffle(cfg.max, rng(h('B' + seed + cfg.max)));
   const { cols } = cfg, W = cols + 2 * PAD, H = cfg.rows + 2 * PAD, u = 100 / W;
   return order.map((n, i) => {
-    const x = (PAD + (i % cols) + 0.5 + (r() - 0.5) * 0.3) / W * 100;
-    const y = (PAD + Math.floor(i / cols) + 0.5 + (r() - 0.5) * 0.3) / H * 100;
-    const rot = (r() * 2 - 1) * 65;
-    const sz = Math.max(3, u * (0.32 + Math.pow(r(), 1.5) * 0.42));
+    const x = (PAD + (i % cols) + 0.5 + (r() - 0.5) * 0.2) / W * 100;
+    const y = (PAD + Math.floor(i / cols) + 0.5 + (r() - 0.5) * 0.2) / H * 100;
+    const digits = String(n).length;
+    const rot = (r() * 2 - 1) * (digits >= 3 ? 35 : 55);
+    const box = tiltedBox(digits, rot, glyph);
+    const sz = Math.max(1, Math.min(u * (0.42 + Math.pow(r(), 1.5) * 0.4), (u * FILL) / Math.max(box.w, box.h))) * fontScale(cfg.font);
     return { n, x, y, rot, sz, w: Math.min(u * 0.68, Math.max(u * 0.5, sz * 1.5)) };
   });
 }

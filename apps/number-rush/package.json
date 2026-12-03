@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:facebook": "tsc --noEmit && vite build --mode facebook",
     "preview": "vite preview",
     "test": "node --test \"tests/*.test.ts\"",
     "typecheck": "tsc --noEmit",

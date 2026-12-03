@@ -42,6 +42,9 @@ Firebase -> Authentication -> Settings -> Authorized domains -> add `<user>.gith
 - **Next round** (after a result) restarts with the same countdown. The header shows **Round n** and a 🏆 count per player: the series score
   across consecutive rounds (a tie adds no win).
 - Press feedback: buttons push down and ripple, pending actions show a spinner, waiting states show animated dots.
+- **Focus** button (like a video's full screen): the target number, scores and board fill the whole screen, so you can zoom in and still see
+  which number to circle. **Back to normal view** (or Esc) returns. It also asks the browser for real full screen where that is allowed.
+- Numbers are sized to their own width, tilt and font (3-digit numbers are smaller and tilt less; the real digit size of the room's font is measured in the browser, so wide levels 4-5 fonts such as Rock Salt shrink to fit), so neighbours never overlap; this is tested.
 - Zoom: 90%–400%. **+ / −** move 1% per press (hold to repeat), **Fit** returns to 100%, pinch / Ctrl + scroll zoom smoothly.
 
 ## Pages (under `/vi/` and `/en/`)
@@ -62,3 +65,9 @@ Firebase -> Authentication -> Settings -> Authorized domains -> add `<user>.gith
 ## Known limits
 Rooms stay in your database until deleted. Enable Firebase App Check and quotas before a public launch.
 A player who leaves keeps their seat; there is no kick or seat hand-over.
+
+## Facebook Instant Games
+
+`pnpm facebook` at the repo root builds this app as an Instant Game bundle (`vite build --mode facebook`) and zips it. Setup and release
+steps are in the root README. In this mode `src/platform/facebook.ts` runs the SDK lifecycle (`initializeAsync` → `startGameAsync`),
+reads the language and the invited room from the entry point data, and `ShareRoom` opens Facebook's invite dialog instead of copying a link.

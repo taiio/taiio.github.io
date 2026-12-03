@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-facebook
 generated/apps.json
 .turbo
 *.local

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mk, layout, needsCue, validConfig, boardAspect, soleWinner, PAD } from '../src/lib/game.ts';
+import { FONTS } from '../src/lib/fonts.ts';
+import { mk, layout, needsCue, validConfig, boardAspect, soleWinner, tiltedBox, PAD } from '../src/lib/game.ts';
 import { markShape, STYLES } from '../src/lib/mark.ts';
 import { DICT, t } from '../src/lib/i18n.ts';
 import type { Key } from '../src/lib/i18n.ts';
@@ -26,6 +27,43 @@ test('layout: deterministic, all numbers, tilt <= 65deg, no overlapping tap area
     assert.equal(bad, 0, `overlaps for max=${max}`);
   }
   assert.notDeepEqual(layout('AAAA', mk(49)), layout('BBBB', mk(49)));
+});
+test('layout: the tilted numbers themselves never overlap (not just their tap areas)', () => {
+  for (const max of [6, 49, 100, 200, 400]) {
+    const cfg = mk(max), a = layout('K7M2', cfg), k = 1 / boardAspect(cfg), u = 100 / (cfg.cols + 2 * PAD);
+    // each number's bounding box, in percent of the board width
+    const boxes = a.map((i) => { const b = tiltedBox(String(i.n).length, i.rot); return { x: i.x, y: i.y * k, hw: (b.w * i.sz) / 2, hh: (b.h * i.sz) / 2 }; });
+    let bad = 0;
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      if (Math.abs(boxes[i].x - boxes[j].x) < boxes[i].hw + boxes[j].hw && Math.abs(boxes[i].y - boxes[j].y) < boxes[i].hh + boxes[j].hh) bad++;
+    }
+    assert.equal(bad, 0, `overlapping numbers for max=${max}`);
+    assert.ok(a.every((i) => i.sz <= u * 0.82 + 1e-9), 'numbers stay inside their cell');
+  }
+});
+test('layout: even very wide, tall handwriting fonts (levels 4-5) never overlap', () => {
+  for (const glyph of [{ w: 0.7, h: 1 }, { w: 0.9, h: 1.1 }, { w: 1.1, h: 1.3 }]) {
+    for (const max of [49, 100, 200, 400]) {
+      const cfg = mk(max), a = layout('K7M2', cfg, glyph), k = 1 / boardAspect(cfg);
+      const boxes = a.map((i) => { const b = tiltedBox(String(i.n).length, i.rot, glyph); return { x: i.x, y: i.y * k, hw: (b.w * i.sz) / 2, hh: (b.h * i.sz) / 2 }; });
+      let bad = 0;
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        if (Math.abs(boxes[i].x - boxes[j].x) < boxes[i].hw + boxes[j].hw && Math.abs(boxes[i].y - boxes[j].y) < boxes[i].hh + boxes[j].hh) bad++;
+      }
+      assert.equal(bad, 0, `glyph ${glyph.w}x${glyph.h}, max=${max}`);
+    }
+  }
+  assert.ok(layout('K7M2', mk(100), { w: 0.9, h: 1.1 })[0].sz <= layout('K7M2', mk(100))[0].sz, 'a wider font gets a smaller size');
+});
+test('layout: Rock Salt is drawn at 70% of the size every other font would get', () => {
+  const rock = FONTS.findIndex((f) => f.name === 'Rock Salt'), cfg = mk(100), g = { w: 0.9, h: 1.1 };
+  const a = layout('K7M2', { ...cfg, font: 0 }, g), b = layout('K7M2', { ...cfg, font: rock }, g);
+  assert.ok(rock > 0);
+  a.forEach((it, i) => { assert.ok(Math.abs(b[i].sz - it.sz * 0.7) < 1e-9, `number ${it.n}`); assert.equal(b[i].x, it.x); });
+});
+test('layout: wide numbers are smaller and tilt less than single digits', () => {
+  const a = layout('K7M2', mk(200));
+  assert.ok(a.filter((i) => i.n >= 100).every((i) => Math.abs(i.rot) <= 35));
 });
 test('layout: every number keeps clear of the board edge, so the bottom row is never clipped', () => {
   for (const max of [6, 49, 100, 200, 400]) {

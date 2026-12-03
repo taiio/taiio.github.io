@@ -18,10 +18,12 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,css,md}\"",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "facebook": "node scripts/build-facebook.mjs"
   },
   "devDependencies": {
     "fast-glob": "^3.3.3",
+    "fflate": "^0.8.2",
     "fs-extra": "^11.3.6",
     "prettier": "^3.9.6"
   },
