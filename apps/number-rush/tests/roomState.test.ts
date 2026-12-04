@@ -30,6 +30,18 @@ test('chat is ordered by key and tagged with the sender seat (null for spectator
   const r = toRoom('K7M2Q', { ...base(), chat: { '-b': { uid: 'S', nick: 'Spy', text: 'hi' }, '-a': { uid: 'A', nick: 'Lan', text: 'yo' } } }, 'A');
   assert.deepEqual(r.chat.map((m) => [m.text, m.seat]), [['yo', 0], ['hi', null]]);
 });
+test('shape comes from the room; rooms made before shapes existed (or with a bad value) are square', () => {
+  assert.equal(toRoom('K7M2Q', base(), 'A').cfg.shape, 'square');
+  assert.equal(toRoom('K7M2Q', { ...base(), cfg: { ...base().cfg, shape: 'tall' } }, 'A').cfg.shape, 'tall');
+  const wide = toRoom('K7M2Q', { ...base(), cfg: { ...base().cfg, max: 100, shape: 'wide' } }, 'A').cfg;
+  assert.ok(wide.cols > wide.rows && wide.cols * wide.rows >= 100);
+  assert.equal(toRoom('K7M2Q', { ...base(), cfg: { ...base().cfg, shape: 'round' } }, 'A').cfg.shape, 'square');
+});
+test('spin comes from the room; old rooms and bad values keep the slight tilt', () => {
+  assert.equal(toRoom('K7M2Q', base(), 'A').cfg.spin, 'tilt');
+  assert.equal(toRoom('K7M2Q', { ...base(), cfg: { ...base().cfg, spin: 'free' } }, 'A').cfg.spin, 'free');
+  assert.equal(toRoom('K7M2Q', { ...base(), cfg: { ...base().cfg, spin: 'dizzy' } }, 'A').cfg.spin, 'tilt');
+});
 test('no readyAt = waiting; readyAt starts the round clock', () => {
   assert.equal(toRoom('K7M2Q', base(), 'A').status, 'waiting');
   const r = toRoom('K7M2Q', { ...base(), readyAt: 1234 }, 'A');

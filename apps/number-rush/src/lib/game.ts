@@ -2,14 +2,29 @@ import { fontScale } from './fonts.ts';
 import { DEFAULT_GLYPH } from './glyphs.ts';
 import type { Glyph } from './glyphs.ts';
 import { h, rng, shuffle } from './rng.ts';
-import type { GameConfig, Item } from './types.ts';
+import type { GameConfig, Item, Shape, Spin } from './types.ts';
 
 export const MAX_NUMBER = 400;
 export const MAX_PLAYERS = 8;
 // Grid size is derived from the highest number, so the creator only types one value.
-export function mk(max: number, font = 0, players = 2): GameConfig {
+export const SHAPES: readonly Shape[] = ['square', 'wide', 'tall'];
+export const isShape = (s: unknown): s is Shape => SHAPES.includes(s as Shape);
+export const SPINS: readonly Spin[] = ['tilt', 'free'];
+export const isSpin = (s: unknown): s is Spin => SPINS.includes(s as Spin);
+const RATIO = 16 / 9;   // wide = 16:9 landscape, tall = 9:16 portrait (a phone held upright)
+
+/** Grid for `max` numbers. Cells are always square; the shape only decides how many columns and rows. */
+export function mk(max: number, font = 0, players = 2, shape: Shape = 'square', spin: Spin = 'tilt'): GameConfig {
+  if (shape === 'wide') {
+    const cols = Math.max(1, Math.ceil(Math.sqrt(max * RATIO)));
+    return { max, cols, rows: Math.ceil(max / cols), font, players, shape, spin };
+  }
+  if (shape === 'tall') {
+    const rows = Math.max(1, Math.ceil(Math.sqrt(max * RATIO)));
+    return { max, cols: Math.ceil(max / rows), rows, font, players, shape, spin };
+  }
   const cols = Math.ceil(Math.sqrt(max));
-  return { max, cols, rows: Math.ceil(max / cols), font, players };
+  return { max, cols, rows: Math.ceil(max / cols), font, players, shape, spin };
 }
 export const validConfig = (max: number, players: number): boolean =>
   Number.isInteger(max) && max >= 2 && max <= MAX_NUMBER && Number.isInteger(players) && players >= 2 && players <= MAX_PLAYERS;
@@ -40,7 +55,8 @@ export function layout(seed: string, cfg: GameConfig, glyph: Glyph = DEFAULT_GLY
     const x = (PAD + (i % cols) + 0.5 + (r() - 0.5) * 0.2) / W * 100;
     const y = (PAD + Math.floor(i / cols) + 0.5 + (r() - 0.5) * 0.2) / H * 100;
     const digits = String(n).length;
-    const rot = (r() * 2 - 1) * (digits >= 3 ? 35 : 55);
+    // 'free': any direction, upside down included (6 and 9 stay apart through their underline cue, which turns with the digit)
+    const rot = (r() * 2 - 1) * (cfg.spin === 'free' ? 180 : digits >= 3 ? 35 : 55);
     const box = tiltedBox(digits, rot, glyph);
     const sz = Math.max(1, Math.min(u * (0.42 + Math.pow(r(), 1.5) * 0.4), (u * FILL) / Math.max(box.w, box.h))) * fontScale(cfg.font);
     return { n, x, y, rot, sz, w: Math.min(u * 0.68, Math.max(u * 0.5, sz * 1.5)) };

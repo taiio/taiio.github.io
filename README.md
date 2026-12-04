@@ -39,10 +39,10 @@ The build passes `VITE_BASE_PATH` (`"/x/"`) to every app; each `vite.config.ts` 
 
 ## The portfolio page (apps/portfolio)
 
-The site root is a black terminal page. It boots with a streaming "hacking" log over falling code, prints an ASCII banner of your name,
+The site root is a black terminal page. It boots with a "port scan" of the real apps on the site and a hex dump that really contains a hidden message (its text column decodes on screen), over falling code, prints an ASCII banner of your name,
 types `whoami`, `cat about.txt`, `ls -l apps/`, `cat contact.txt` by itself, then gives a real prompt: `help`, `ls`, `open <app>`, `skills`,
 `experience`, `contact`, `clear`... (history with the arrow keys). The apps listed come from each `apps/*/app.json`, with clickable URLs.
-Any key or tap skips the intro; with "reduce motion" everything is printed at once and nothing falls. The speed is one constant (`PACE`) in `Terminal.tsx`.
+The page opens with a coloured ASCII rice cat (`src/data/cat.ts`, made from a photo by `python3 tools/image-to-ascii.py photo.jpg > src/data/cat.ts`, needs Pillow). Hidden commands for fun: `meow` (the cat again), `hack`, `fortune`, `coffee`, `sudo`, `rm -rf /` (the hex message hints at them). Any key or tap skips the intro; with "reduce motion" everything is printed at once and nothing falls. The speed is one constant (`PACE`) in `Terminal.tsx`.
 **All personal content is in one file: `apps/portfolio/src/data/resume.ts`** (replace every "Your ..." placeholder).
 It has two runtime dependencies (react, react-dom): no 3D, router, theme or UI library, no web fonts, no ESLint/Vitest/jsdom.
 What it prints is plain data in `src/lib/script.ts`, tested with `node --test`.

@@ -64,7 +64,7 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
         <h1 className="hand">{t('room.code')} {room.code}</h1>
         <label className="f">{t('nick')}<input value={nick} onChange={(e: ChangeEvent<HTMLInputElement>) => setNick(e.target.value)} maxLength={16} placeholder={t('nick.ph')} autoComplete="off" /></label>
         {!canPlay && <p className="msg">{t('room.late')}</p>}
-        <div className="row">
+        <div className="row center">
           <button className="btn primary" disabled={!canPlay || joining} aria-busy={joining} onClick={() => { saveNick(nick); void runJoin(() => join(nick, false)); }}>{joining && <Spinner />}{t('room.joinas')}</button>
           <button className="btn" disabled={joining} onClick={() => { saveNick(nick); void runJoin(() => join(nick, true)); }}>{t('room.watch')}</button>
         </div>

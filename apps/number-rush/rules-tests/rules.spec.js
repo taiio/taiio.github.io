@@ -31,6 +31,16 @@ test('invalid configs are rejected', async () => {
   await assertFails(R('A').set(room({ cfg: { max: 1, font: 0, players: 2 } })));
   await assertFails(R('A').set(room({ cfg: { max: 50, font: 0, players: 9 } })));
 });
+test('board shape: square, wide, tall or missing is fine; anything else is rejected', async () => {
+  for (const shape of ['square', 'wide', 'tall']) await assertSucceeds(db('A').ref(`rooms/S${shape}`).set(room({ cfg: { max: 50, font: 0, players: 2, shape } })));
+  await assertSucceeds(db('A').ref('rooms/Snone').set(room({ cfg: { max: 50, font: 0, players: 2 } })));
+  await assertFails(db('A').ref('rooms/Sbad').set(room({ cfg: { max: 50, font: 0, players: 2, shape: 'round' } })));
+  await assertFails(db('A').ref('rooms/Snum').set(room({ cfg: { max: 50, font: 0, players: 2, shape: 3 } })));
+});
+test('number direction: tilt, free or missing is fine; anything else is rejected', async () => {
+  for (const spin of ['tilt', 'free']) await assertSucceeds(db('A').ref(`rooms/P${spin}`).set(room({ cfg: { max: 50, font: 0, players: 2, spin } })));
+  await assertFails(db('A').ref('rooms/Pbad').set(room({ cfg: { max: 50, font: 0, players: 2, spin: 'dizzy' } })));
+});
 test('config cannot change after creation', async () => { await seed(room()); await assertFails(R('A').update({ 'cfg/max': 999 })); });
 test('seats: one per person, first come first served, only while waiting', async () => {
   await seed(room());

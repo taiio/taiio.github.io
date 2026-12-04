@@ -1,6 +1,7 @@
 import { get, onDisconnect, onValue, push, ref, serverTimestamp, set, update } from 'firebase/database';
 import type { Unsubscribe } from 'firebase/database';
 import { soleWinner } from './game.ts';
+import type { Shape, Spin } from './types.ts';
 import { fb } from './firebase.ts';
 import type { Result, Room } from './types.ts';
 
@@ -17,12 +18,12 @@ const no = (error: string) => (): Result => ({ error });
 export async function roomExists(code: string): Promise<boolean> {
   return (await get(rr(code, '/host'))).exists();
 }
-export async function createRoom(uid: string, o: { max: number; players: number; font: number; nick: string }): Promise<{ code: string }> {
+export async function createRoom(uid: string, o: { max: number; players: number; font: number; nick: string; shape: Shape; spin: Spin }): Promise<{ code: string }> {
   for (let i = 0; i < 5; i++) { // a code collision shows up as PERMISSION_DENIED (room already exists)
     const code = rid(5);
     try {
       await set(rr(code), {
-        cfg: { max: o.max, font: o.font, players: o.players }, seed: rid(4), host: uid, target: 1,
+        cfg: { max: o.max, font: o.font, players: o.players, shape: o.shape, spin: o.spin }, seed: rid(4), host: uid, target: 1,
         createdAt: serverTimestamp(), members: { [uid]: { nick: nickOf(o.nick), seat: '0' } }, seats: { 0: uid },
       });
       return { code };

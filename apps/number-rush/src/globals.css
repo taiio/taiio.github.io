@@ -81,7 +81,7 @@ a{color:inherit}h1,h2{font-family:var(--head);line-height:1.15;margin:0 0 6px}h1
 .count .players{justify-content:center;margin:6px 0}
 /* board */
 .zoom{margin:4px 0 8px;min-height:72px}.zoom .hint{color:var(--muted);font-size:.9rem}.zl{font-family:var(--hand);font-size:1.1rem;min-width:3.2em}
-.vp{position:relative;overflow:hidden;width:min(100%,max(320px,calc(var(--ar,1)*(100svh - 200px))));margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}.vp.zoomed{cursor:grab}
+.vp{position:relative;overflow:hidden;width:min(100%,max(240px,calc(var(--ar,1)*(100svh - 200px))));margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}.vp.zoomed{cursor:grab}
 .board{position:relative;width:100%;container-type:inline-size;transform-origin:0 0}
 .cell{position:absolute;width:var(--w);height:var(--w);transform:translate(-50%,-50%) rotate(var(--r,0deg));display:grid;place-items:center;border:0;background:none;color:var(--ink);font-family:inherit;font-variant-numeric:tabular-nums;font-weight:400;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cell:disabled{cursor:default;color:var(--ink)}
@@ -139,3 +139,8 @@ html.focus-lock{overflow:hidden}
 .is-focus .vp{width:min(100cqw,calc(var(--ar,1)*100cqh))}
 .is-focus .status{flex:none;min-height:1.2em;margin:2px 0 0;font-size:.95rem}
 .focusbtn{margin-right:4px}
+
+/* board shape picker: a little rectangle in the shape of the board */
+.segbtn.shape{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.shape-ico{display:inline-block;border:2px solid currentColor;border-radius:2px}
+.shape-ico.square{width:14px;height:14px}.shape-ico.wide{width:20px;height:12px}.shape-ico.tall{width:12px;height:20px}

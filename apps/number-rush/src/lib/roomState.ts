@@ -1,10 +1,10 @@
-import { mk, soleWinner } from './game.ts';
+import { isShape, isSpin, mk, soleWinner } from './game.ts';
 import type { Pick, RawPick, RawRoom, Room, Status } from './types.ts';
 
 // Raw database value -> the room object the UI renders. Pure, so it is unit-tested.
 // Scores are never stored: they are counted from the picks the rules accepted.
 export function toRoom(code: string, v: RawRoom, uid: string | null): Room {
-  const cfg = mk(v.cfg.max, v.cfg.font, v.cfg.players);
+  const cfg = mk(v.cfg.max, v.cfg.font, v.cfg.players, isShape(v.cfg.shape) ? v.cfg.shape : 'square', isSpin(v.cfg.spin) ? v.cfg.spin : 'tilt');   // rooms made before these settings existed: square, slight tilt
   const members = v.members ?? {}, presence = v.presence ?? {};
   const seatOf: Record<string, number> = {};
   for (const [s, u] of Object.entries((v.seats ?? {}) as Record<string, string | null>)) {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FONTS } from '../src/lib/fonts.ts';
-import { mk, layout, needsCue, validConfig, boardAspect, soleWinner, tiltedBox, PAD } from '../src/lib/game.ts';
+import { SHAPES, SPINS, isShape, isSpin, mk, layout, needsCue, validConfig, boardAspect, soleWinner, tiltedBox, PAD } from '../src/lib/game.ts';
 import { markShape, STYLES } from '../src/lib/mark.ts';
 import { DICT, t } from '../src/lib/i18n.ts';
 import type { Key } from '../src/lib/i18n.ts';
@@ -27,6 +27,49 @@ test('layout: deterministic, all numbers, tilt <= 65deg, no overlapping tap area
     assert.equal(bad, 0, `overlaps for max=${max}`);
   }
   assert.notDeepEqual(layout('AAAA', mk(49)), layout('BBBB', mk(49)));
+});
+test('shapes: every shape holds all the numbers, wide is landscape, tall is portrait, square stays as it was', () => {
+  for (let max = 2; max <= 400; max++) {
+    for (const shape of SHAPES) {
+      const c = mk(max, 0, 2, shape);
+      assert.ok(c.cols * c.rows >= max, `${shape} ${max} holds every number`);
+      assert.ok(c.cols * c.rows - max < Math.max(c.cols, c.rows), `${shape} ${max} wastes less than one line`);
+      if (shape === 'wide') assert.ok(c.cols >= c.rows, `wide ${max}`);
+      if (shape === 'tall') assert.ok(c.rows >= c.cols, `tall ${max}`);
+    }
+    const sq = mk(max); assert.equal(sq.cols, Math.ceil(Math.sqrt(max))); assert.equal(sq.shape, 'square');
+  }
+  const w = mk(100, 0, 2, 'wide'), t = mk(100, 0, 2, 'tall');
+  assert.ok(w.cols / w.rows > 1.4 && w.cols / w.rows < 2.4, `wide 100 is ${w.cols}x${w.rows}`);
+  assert.ok(t.rows / t.cols > 1.4 && t.rows / t.cols < 2.4, `tall 100 is ${t.cols}x${t.rows}`);
+  assert.ok(boardAspect(w) > 1 && boardAspect(t) < 1);
+  assert.ok(isShape('wide') && !isShape('round') && !isShape(undefined));
+});
+test('spin: slight tilt stays readable; free spin turns numbers any way up to upside down, and still never overlaps', () => {
+  assert.ok(isSpin('free') && isSpin('tilt') && !isSpin('upside') && SPINS.length === 2);
+  for (const shape of SHAPES) for (const max of [49, 100, 250]) {
+    const tilt = layout('K7M2', mk(max, 0, 2, shape, 'tilt')), free = layout('K7M2', mk(max, 0, 2, shape, 'free'));
+    assert.ok(tilt.every((i) => Math.abs(i.rot) <= 55));
+    assert.ok(free.every((i) => Math.abs(i.rot) <= 180));
+    assert.ok(free.filter((i) => Math.abs(i.rot) > 90).length >= free.length * 0.3, 'a good share of numbers is upside down');
+    assert.ok(free.filter((i) => Math.abs(i.rot) < 30).length >= 1 && free.some((i) => Math.abs(i.rot) > 150), 'upright and near-180 both occur');
+    const cfg = mk(max, 0, 2, shape, 'free'), k = 1 / boardAspect(cfg), u = 100 / (cfg.cols + 2 * PAD);
+    const boxes = free.map((i) => { const b = tiltedBox(String(i.n).length, i.rot); return { x: i.x, y: i.y * k, hw: (b.w * i.sz) / 2, hh: (b.h * i.sz) / 2 }; });
+    for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
+      assert.ok(!(Math.abs(boxes[a].x - boxes[b].x) < boxes[a].hw + boxes[b].hw && Math.abs(boxes[a].y - boxes[b].y) < boxes[a].hh + boxes[b].hh), `${shape} ${max} free`);
+    }
+    for (const i of free) assert.ok(Math.min(i.x / u, (100 - i.x) / u, (i.y * k) / u, ((100 - i.y) * k) / u) >= 0.7);
+  }
+});
+test('layout: on every shape no numbers overlap and none touch the edge', () => {
+  for (const shape of SHAPES) for (const max of [12, 49, 100, 250]) {
+    const cfg = mk(max, 0, 2, shape), a = layout('K7M2', cfg), k = 1 / boardAspect(cfg), u = 100 / (cfg.cols + 2 * PAD);
+    const boxes = a.map((i) => { const b = tiltedBox(String(i.n).length, i.rot); return { x: i.x, y: i.y * k, hw: (b.w * i.sz) / 2, hh: (b.h * i.sz) / 2 }; });
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      assert.ok(!(Math.abs(boxes[i].x - boxes[j].x) < boxes[i].hw + boxes[j].hw && Math.abs(boxes[i].y - boxes[j].y) < boxes[i].hh + boxes[j].hh), `${shape} ${max}`);
+    }
+    for (const i of a) assert.ok(Math.min(i.x / u, (100 - i.x) / u, (i.y * k) / u, ((100 - i.y) * k) / u) >= 0.7, `${shape} ${max} edge`);
+  }
 });
 test('layout: the tilted numbers themselves never overlap (not just their tap areas)', () => {
   for (const max of [6, 49, 100, 200, 400]) {

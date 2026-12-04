@@ -8,7 +8,7 @@
         ".write": "auth != null && !data.exists() && newData.child('host').val() === auth.uid",
         ".validate": "newData.hasChildren(['cfg','seed','host','target','members','seats'])",
         "cfg": {
-          ".validate": "newData.hasChildren(['max','font','players']) && newData.child('max').val() >= 2 && newData.child('max').val() <= 400 && newData.child('max').val() % 1 === 0 && newData.child('players').val() >= 2 && newData.child('players').val() <= 8 && newData.child('players').val() % 1 === 0 && newData.child('font').val() >= 0 && newData.child('font').val() <= 10 && newData.child('font').val() % 1 === 0",
+          ".validate": "newData.hasChildren(['max','font','players']) && newData.child('max').val() >= 2 && newData.child('max').val() <= 400 && newData.child('max').val() % 1 === 0 && newData.child('players').val() >= 2 && newData.child('players').val() <= 8 && newData.child('players').val() % 1 === 0 && newData.child('font').val() >= 0 && newData.child('font').val() <= 10 && newData.child('font').val() % 1 === 0 && (!newData.child('shape').exists() || newData.child('shape').val() === 'square' || newData.child('shape').val() === 'wide' || newData.child('shape').val() === 'tall') && (!newData.child('spin').exists() || newData.child('spin').val() === 'tilt' || newData.child('spin').val() === 'free')",
           "max": {
             ".validate": "newData.isNumber()"
           },
@@ -17,6 +17,12 @@
           },
           "players": {
             ".validate": "newData.isNumber()"
+          },
+          "shape": {
+            ".validate": "newData.isString()"
+          },
+          "spin": {
+            ".validate": "newData.isString()"
           },
           "$other": {
             ".validate": false

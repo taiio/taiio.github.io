@@ -3,7 +3,8 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLocale, useT } from './I18nProvider';
 import { FONTS, fontStack } from '@/lib/fonts';
-import { mk, validConfig } from '@/lib/game';
+import { SHAPES, SPINS, mk, validConfig } from '@/lib/game';
+import type { Shape, Spin } from '@/lib/types';
 import { saveNick } from '@/lib/identity';
 import { configured, whenUser } from '@/lib/firebase';
 import { createRoom } from '@/lib/roomApi';
@@ -14,8 +15,11 @@ const PRESETS = [25, 49, 100, 200];
 export default function CreateRoomForm({ nick }: { nick: string }) {
   const t = useT(), locale = useLocale(), navigate = useNavigate();
   const [max, setMax] = useState('49'), [players, setPlayers] = useState(2), [font, setFont] = useState(0);
+  // a phone held upright suggests a tall board, anything else a wide one (square stays available); the creator can change it
+  const [spin, setSpin] = useState<Spin>('tilt');
+  const [shape, setShape] = useState<Shape>(() => (matchMedia('(max-width: 700px) and (orientation: portrait)').matches ? 'tall' : 'square'));
   const [busy, setBusy] = useState(false), [err, setErr] = useState('');
-  const m = +max, cfg = validConfig(m, players) ? mk(m) : null;
+  const m = +max, cfg = validConfig(m, players) ? mk(m, 0, players, shape, spin) : null;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -24,7 +28,7 @@ export default function CreateRoomForm({ nick }: { nick: string }) {
     try {
       if (!configured) { setErr(t('cfg.missing')); setBusy(false); return; }
       const u = await whenUser();
-      const { code } = await createRoom(u.uid, { max: m, players, font, nick });
+      const { code } = await createRoom(u.uid, { max: m, players, font, nick, shape, spin });
       saveNick(nick);
       navigate(`/${locale}/room/?c=${code}`);
     } catch { setErr(t('create.fail')); setBusy(false); }
@@ -45,6 +49,24 @@ export default function CreateRoomForm({ nick }: { nick: string }) {
             <button key={n} type="button" className={'segbtn' + (players === n ? ' on' : '')} aria-pressed={players === n} aria-label={t('players.aria', { n })} onClick={() => setPlayers(n)}>{n}</button>
           ))}
         </div>
+      </fieldset>
+      <fieldset className="seg">
+        <legend>{t('create.shape')}</legend>
+        <div className="segrow">
+          {SHAPES.map((s) => (
+            <button key={s} type="button" className={'segbtn shape' + (shape === s ? ' on' : '')} aria-pressed={shape === s} onClick={() => setShape(s)}>
+              <i className={'shape-ico ' + s} aria-hidden="true" />{t(`shape.${s}`)}
+            </button>
+          ))}
+        </div>
+        <p className="note">{t('shape.hint')}</p>
+      </fieldset>
+      <fieldset className="seg">
+        <legend>{t('create.spin')}</legend>
+        <div className="segrow">
+          {SPINS.map((s) => <button key={s} type="button" className={'segbtn' + (spin === s ? ' on' : '')} aria-pressed={spin === s} onClick={() => setSpin(s)}>{t(`spin.${s}`)}</button>)}
+        </div>
+        <p className="note">{t('spin.hint')}</p>
       </fieldset>
       <label className="f">{t('create.font')}
         <select value={font} onChange={(e: ChangeEvent<HTMLSelectElement>) => setFont(+e.target.value)}>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { appRegistry } from "@/lib/registry";
 import { resume } from "@/data/resume";
-import { INTRO, PROMPT, banners, bootLines, run } from "@/lib/script";
+import { INTRO, PROMPT, banners, bootLines, catLines, run, scramble } from "@/lib/script";
 import type { Context, Line } from "@/lib/script";
 
 // Every pause below is multiplied by this: raise it to slow the whole intro down, lower it to speed it up.
@@ -10,12 +10,28 @@ const PACE = 1.8;
 
 const prompt = (cmd: string): Line => [{ text: PROMPT + " ", tone: "ok" }, { text: cmd, tone: "cmd" }];
 
+/** Scrambled characters that settle, left to right, into the real text (the "decoding" effect). */
+function Decode({ text, calm }: { text: string; calm: boolean }) {
+  const [shown, setShown] = useState(() => (calm ? text : scramble(text, 0)));
+  useEffect(() => {
+    if (calm) return;
+    let n = 0;
+    const id = window.setInterval(() => {
+      n += 1;
+      setShown(scramble(text, n));
+      if (n >= text.length) window.clearInterval(id);
+    }, 45);
+    return () => window.clearInterval(id);
+  }, [text, calm]);
+  return <>{shown}</>;
+}
+
 /** `calm` = the visitor asked for less motion: everything is printed at once, nothing types or falls. */
 export function Terminal({ calm }: { calm: boolean }) {
   const ctx = useMemo<Context>(() => ({ resume, apps: appRegistry }), []);
   const [lines, setLines] = useState<Line[]>([]);
   const [typing, setTyping] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(false), [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
   const skipped = useRef(calm), history = useRef<string[]>([]), cursor = useRef(0);
   const wake = useRef(new Set<() => void>()), end = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null);
@@ -43,7 +59,10 @@ export function Terminal({ calm }: { calm: boolean }) {
 
     (async () => {
       setLines([]);
-      for (const l of bootLines(ctx.apps.length)) { push([l]); await sleep(l[0].tone === "dim" ? 26 : 150); }
+      // the rice cat first, row by row (fast), then the boot log
+      for (const l of catLines()) { push([l]); await sleep(32); }
+      push([[{ text: "" }]]); await sleep(300);
+      for (const l of bootLines(ctx.apps, ctx.resume.name)) { push([l]); await sleep(l[0].tone === "dim" ? 90 : 150); }
       push(banners(ctx.resume.name)); await sleep(250);
       for (const cmd of INTRO) {
         await typeCommand(cmd);
@@ -63,14 +82,24 @@ export function Terminal({ calm }: { calm: boolean }) {
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [lines, typing, ready]);
   useEffect(() => { if (ready) field.current?.focus({ preventScroll: true }); }, [ready]);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     const cmd = input.trim();
     setInput("");
     if (cmd) { history.current.push(cmd); cursor.current = history.current.length; }
     const out = run(cmd, ctx);
     if (out.action?.type === "clear") { setLines([]); return; }
-    setLines((l) => [...l, prompt(cmd), ...out.lines]);
+    if (out.slow) {
+      // joke commands run "live": one line at a time
+      setBusy(true);
+      setLines((l) => [...l, prompt(cmd)]);
+      for (const l of out.lines) { await new Promise((r) => window.setTimeout(r, 380)); setLines((all) => [...all, l]); }
+      setBusy(false);
+      window.setTimeout(() => field.current?.focus({ preventScroll: true }), 0);
+    } else {
+      setLines((l) => [...l, prompt(cmd), ...out.lines]);
+    }
     const act = out.action;
     if (act?.type === "open") window.setTimeout(() => { window.location.href = act.href; }, 600);
   };
@@ -87,7 +116,7 @@ export function Terminal({ calm }: { calm: boolean }) {
           <div key={i} className="ln">
             {l.map((p, j) => (p.href
               ? <a key={j} className={`t-${p.tone ?? "link"}`} href={p.href} target={p.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" onPointerDown={(e) => e.stopPropagation()}>{p.text}</a>
-              : <span key={j} className={p.tone ? `t-${p.tone}` : undefined} style={p.big ? { fontSize: `min(15px, calc(88vw / ${p.text.length * 0.62}))`, lineHeight: 1.15 } : undefined}>{p.text}</span>))}
+              : <span key={j} className={p.tone ? `t-${p.tone}` : undefined} style={p.fit ? { fontSize: `min(${p.fit.max}px, calc(88vw / ${p.fit.cols * 0.62}))`, lineHeight: 1.15 } : undefined}>{p.decode ? <Decode text={p.text} calm={calm} /> : p.text}</span>))}
           </div>
         ))}
         {typing !== null && <div className="ln"><span className="t-ok">{PROMPT} </span><span className="t-cmd">{typing}</span><span className="cursor" /></div>}
@@ -95,7 +124,7 @@ export function Terminal({ calm }: { calm: boolean }) {
       {ready && (
         <form className="ln prompt" onSubmit={submit}>
           <label htmlFor="cmd" className="t-ok">{PROMPT}&nbsp;</label>
-          <input id="cmd" ref={field} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={keys}
+          <input id="cmd" ref={field} value={input} disabled={busy} onChange={(e) => setInput(e.target.value)} onKeyDown={keys}
             autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label="Type a command, for example help" />
         </form>
       )}
