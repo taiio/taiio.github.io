@@ -1,0 +1,14 @@
+.code { display: flex; gap: 10px; justify-content: center; }
+.code span { display: grid; place-items: center; width: clamp(52px, 17vw, 74px); aspect-ratio: 1; font-family: var(--head); font-size: clamp(1.8rem, 9vw, 2.7rem); font-weight: 700; border: 2px solid var(--ink); border-radius: var(--blob); background: var(--hl); box-shadow: 0 4px 0 var(--ink); animation: pop .25s both; }
+.code.small { gap: 6px; }
+.code.small span { width: 44px; font-size: 1.6rem; box-shadow: 0 3px 0 var(--ink); animation: none; }
+.players { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.slot { display: grid; justify-items: center; gap: 4px; padding: 14px 8px; border: 2px solid var(--ink); border-radius: var(--blob); background: #fff; animation: pop .2s; }
+.slot.me { background: var(--hl); }
+.slot.empty { border-style: dashed; background: none; }
+.slot.empty .av { animation: pulse 1s infinite; }
+.slot b { word-break: break-word; font-family: var(--hand); font-size: 1.2rem; }
+.slot small { color: var(--muted); }
+.av { display: grid; place-items: center; width: 48px; height: 48px; border: 2px solid var(--ink); border-radius: 50%; font-style: normal; font-family: var(--head); font-weight: 700; background: var(--hl); }
+.av1 { background: var(--hl-blue); }
+.countdown { display: grid; place-items: center; width: clamp(120px, 40vw, 170px); aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 50%; font-family: var(--head); font-size: clamp(4rem, 20vw, 6rem); font-weight: 700; background: var(--hl); box-shadow: 0 6px 0 var(--ink); animation: beat .45s cubic-bezier(.3, 1.6, .5, 1); }

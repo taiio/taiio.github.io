@@ -1,0 +1,78 @@
+/* Same look as number-rush: ruled paper, ink outlines, hand-drawn fonts, felt-tip highlights. */
+
+/* --h = hue of the paper. useDepthTheme() raises it floor by floor; registering it lets the browser animate the change. */
+@property --h { syntax: "<number>"; inherits: true; initial-value: 45; }
+
+:root {
+  --h: 45;
+  --paper: hsl(var(--h) 100% 98%); --ink: #252923; --muted: #77766F; --line: hsl(var(--h) 30% 88%);
+  --blue: #2878E8; --red: #E34F55; --ok: #1E7B46; --bad: #B3261E;
+  --hl: hsl(var(--h) 100% 77%); --hl-soft: hsl(var(--h) 100% 88%); --hl-blue: #CFE6FF; --hl-red: #FFD1D1;   /* highlighter colours */
+  --hand: "Patrick Hand", "Comic Neue", "Segoe Print", cursive; --head: "Kalam", "Patrick Hand", cursive;
+  --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --blob: 14px 22px 12px 20px / 20px 12px 22px 14px;                          /* slightly wobbly corners, like a hand-drawn box */
+  color-scheme: light; font-family: var(--ui); color: var(--ink);
+  transition: --h 1.2s ease;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; background: var(--paper) repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); font-size: 16px; line-height: 1.5; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* layout shell */
+.app { position: relative; z-index: 1; max-width: 640px; height: 100dvh; margin: 0 auto; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+.screen { display: contents; }
+.screen[hidden] { display: none; }
+header { display: flex; align-items: center; gap: 8px; }
+header > div:first-child { flex: 1 1 0; min-width: 0; }
+h1 { margin: 0; font-family: var(--head); font-size: 1.5rem; font-weight: 700; text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tools { flex: 1 1 0; display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.rule, .tag { margin: 0; color: var(--muted); line-height: 1.5; text-align: center; }
+.tag { font-family: var(--hand); font-size: 1.25rem; }
+.hero, .lobby, .home { display: grid; justify-items: center; align-content: center; gap: 14px; text-align: center; width: 100%; max-width: 420px; margin: auto; }
+.hero > *, .lobby > .big { width: 100%; }
+.card { display: grid; gap: 12px; width: 100%; padding: 16px; background: #fff; border: 2px solid var(--ink); border-radius: var(--blob); box-shadow: 0 4px 0 var(--ink); }
+.divider { color: var(--muted); font-size: .95rem; font-family: var(--hand); }
+.row { display: flex; gap: 8px; justify-content: center; align-items: center; width: 100%; }
+.msg { margin: 0; min-height: 1.3em; color: var(--bad); font-size: 1rem; text-align: center; font-family: var(--hand); }
+.msg:not(:empty) { animation: shake .25s; }
+
+/* controls */
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+
+/* buttons: pushed down like a physical key */
+button { cursor: pointer; font-family: var(--hand); font-size: 1.15rem; border: 2px solid var(--ink); background: var(--paper); border-radius: var(--blob); padding: 8px 18px; box-shadow: 0 3px 0 var(--ink); transition: transform .08s, box-shadow .08s, background .15s; }
+button:hover:not(:disabled) { background: var(--hl-soft); transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink); }
+button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+button:disabled, input:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.primary { background: var(--ink); color: var(--paper); }
+.primary:hover:not(:disabled) { background: #000; }
+.ghost { background: none; border-color: transparent; box-shadow: none; color: var(--muted); }
+.ghost:hover:not(:disabled) { background: none; box-shadow: none; transform: none; color: var(--ink); text-decoration: underline; }
+.ghost:active:not(:disabled) { transform: none; }
+.big { padding: 14px 26px; font-size: 1.35rem; width: 100%; }
+.round { position: relative; width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; }
+.round[aria-pressed="true"] { background: var(--hl); }
+input { width: 100%; text-align: center; font-family: var(--hand); font-size: 1.3rem; border: 2px solid var(--ink); background: #fff; border-radius: var(--blob); padding: 10px 14px; min-width: 0; transition: box-shadow .15s; }
+input::placeholder { color: #A9A79C; }
+input:focus { outline: none; box-shadow: 0 0 0 4px var(--hl-blue); }
+.codein { text-transform: uppercase; letter-spacing: .3em; font-family: var(--head); font-weight: 700; }
+.seg { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; padding: 2px; background: #fff; }
+.seg button { border: 0; box-shadow: none; background: none; padding: 4px 14px; border-radius: 999px; font-size: 1.05rem; }
+.seg button:hover:not(:disabled), .seg button:active:not(:disabled) { transform: none; box-shadow: none; background: var(--hl); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.lang-pick { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--hand); font-size: 1.15rem; text-align: left; }
+
+/* motion */
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.88); } }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+@keyframes nudge { 50% { transform: translateY(-3px); } }
+@keyframes pulse { 50% { opacity: .45; transform: scale(.94); } }
+@keyframes rise-up { to { transform: translateY(-125vh) rotate(360deg); } }
+@keyframes beat { from { transform: scale(1.6); opacity: 0; } }
+@keyframes stamp { 0% { transform: translate(-50%, -50%) scale(2.2) rotate(-12deg); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1) rotate(-6deg); opacity: 0; } }
+@media (min-width: 700px) { .app { padding-top: 28px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .floaters { display: none; } }

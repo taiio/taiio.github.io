@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "wordchain": {
+      "rooms": {
+        "$code": {
+          ".read": "auth != null",
+          ".write": "auth != null && (!data.exists() ? (newData.child('host').val() === auth.uid && newData.child('guest').val() === '') : (data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid || (data.child('guest').val() === '' && newData.child('guest').val() === auth.uid && newData.child('host').val() === data.child('host').val())))",
+          ".validate": "newData.hasChildren(['lang', 'host', 'guest', 'status', 'turn', 'round'])"
+        }
+      },
+      "signals": {
+        "$code": {
+          ".read": "auth != null && (root.child('wordchain/rooms/' + $code + '/host').val() === auth.uid || root.child('wordchain/rooms/' + $code + '/guest').val() === auth.uid)",
+          ".write": "auth != null && (root.child('wordchain/rooms/' + $code + '/host').val() === auth.uid || root.child('wordchain/rooms/' + $code + '/guest').val() === auth.uid)"
+        }
+      }
+    }
+  }
+}

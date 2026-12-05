@@ -129,37 +129,33 @@ dialog{background:var(--paper);color:var(--ink);border:2px solid var(--ink);bord
 /* focus mode: the arena (target + scores + board) fills the screen, like a video's full screen */
 .vpfit{display:contents}
 html.focus-lock{overflow:hidden}
-.arena.is-focus{--fz:clamp(11px,1.7vmin,15px);position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:3px;padding:6px 8px;background:var(--paper);overflow:hidden;font-size:var(--fz)}
-/* everything around the board is sized from --fz (about 11-15px, from the SMALLER side of the screen), so a tablet or phone gives the room to the numbers */
-.is-focus .hud{flex:none;flex-wrap:nowrap;margin:0;gap:10px;align-items:center}
-.is-focus .target{display:flex;align-items:baseline;gap:6px;flex:none}
+.arena.is-focus{--fz:clamp(11px,1.7vmin,15px);position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:4px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:var(--paper);overflow:hidden;font-size:var(--fz)}
+/* one layout on every device: a slim info row on top, the board in the middle, a toolbar at the bottom (2 buttons left, 2 right).
+   Everything around the board is sized from --fz (11-15px, from the SMALLER side of the screen), so the numbers get the room. */
+.is-focus .hud{flex:none;flex-wrap:nowrap;margin:0;gap:10px;align-items:center;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.is-focus .target{order:1;display:flex;align-items:baseline;gap:6px;flex:none}
 .is-focus .target small{display:inline;font-size:1em}.is-focus .target small:last-child{display:none}
 .is-focus .target strong{font-size:2.4em;line-height:1}
-.is-focus .players{flex-wrap:nowrap;overflow-x:auto;gap:4px 8px;scrollbar-width:none}
+.is-focus .players{order:2;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;gap:4px 8px;scrollbar-width:none}.is-focus .players::-webkit-scrollbar{display:none}
+.is-focus .modesw{order:3;flex:none;font-size:.95em}
 .is-focus .pl{flex:none;flex-wrap:nowrap;white-space:nowrap;padding:0 6px;border-bottom-width:3px}
 .is-focus .pl span{max-width:9ch;overflow:hidden;text-overflow:ellipsis}.is-focus .pl b{font-size:1.5em}.is-focus .pl small{display:none}.is-focus .pl .wins{font-size:.9em}
 .is-focus .bar{flex:none;height:4px;margin:0}
 .is-focus .boardwrap{flex:1;min-height:0;display:flex;flex-direction:column}
-.is-focus .zoom{order:2;flex:none;min-height:0;margin:2px 0 0;gap:6px}.is-focus .hint{display:none}
-.is-focus .btn{font-size:1em;padding:.3em .75em;min-width:2.3em;box-shadow:0 2px 0 var(--ink)}
-.is-focus .zl{font-size:1em}
-.is-focus .mini{width:clamp(34px,7vmin,52px)}
 .is-focus .vpfit{order:1;display:grid;place-items:center;flex:1;min-height:0;container-type:size}
 .is-focus .vp{width:min(100cqw,calc(var(--ar,1)*100cqh))}
 .is-focus .status{flex:none;min-height:0;margin:0;font-size:.95em}.is-focus .status:empty{display:none}
-.is-focus .modesw{font-size:.95em}
-@media(max-width:900px),(max-height:560px){.is-focus .focusbtn .lbl{display:none}}   /* small screens: the exit button is just the icon */
-/* a phone held sideways is short: the info moves to a narrow column on the left, the board gets the full height */
-@media(orientation:landscape) and (max-height:560px){
-  .arena.is-focus{display:grid;grid-template-columns:minmax(118px,21vw) 1fr;grid-template-rows:auto auto 1fr auto;column-gap:8px;row-gap:4px}
-  .is-focus .boardwrap{display:contents}
-  .is-focus .hud{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;gap:4px}
-  .is-focus .players{flex-direction:column;overflow:auto;max-height:34vh;width:100%}
-  .is-focus .bar{grid-column:1;grid-row:2}
-  .is-focus .status{grid-column:1;grid-row:3;overflow:auto}
-  .is-focus .zoom{grid-column:1;grid-row:4;flex-wrap:wrap;order:0}
-  .is-focus .vpfit{grid-column:2;grid-row:1 / 5;order:0}
-}
+/* toolbar: [exit][fit]   zoom %   [-][+] */
+.is-focus .zoom{order:2;display:flex;align-items:center;gap:6px;flex:none;min-height:0;margin:2px 0 0}.is-focus .hint{display:none}
+.is-focus .zoom .btn{order:0;display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-width:2.5em;height:2.5em;padding:0 .7em;font-size:1em;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:none}
+.is-focus .zoom .btn.primary{background:var(--ink);color:var(--paper)}
+.is-focus .focusbtn{order:1!important}.is-focus .fitbtn{order:2!important}
+.is-focus .zl{order:3;margin:0 auto;font-size:1.05em;min-width:0;text-align:center}
+.is-focus .mini{order:4;width:clamp(34px,7vmin,52px);margin:0 auto 0 0}
+.is-focus .zoomout{order:5!important}.is-focus .zoomin{order:6!important}
+@media(max-width:900px),(max-height:560px){.is-focus .zoom .btn .lbl{display:none}.is-focus .zoom .btn{padding:0;width:2.5em}}   /* small screens: icon-only buttons */
+@media(pointer:coarse){.is-focus .zoom .btn{min-width:40px;height:40px}}
+@media(max-width:700px){.is-focus .modesw .txt{display:none}.is-focus .modesw .ico{display:inline-block}.is-focus .pl .wins{display:none}}
 .focusbtn{margin-right:4px}
 
 /* board shape picker: a little rectangle in the shape of the board */
@@ -172,7 +168,7 @@ html.focus-lock{overflow:hidden}
 
 /* sound <-> voice switch */
 .modesw{display:inline-flex;align-items:center;gap:.5em;background:none;border:0;padding:0;font:inherit;font-family:var(--head);color:var(--ink);cursor:pointer}
-.modesw .lbl{opacity:.5;transition:opacity .15s}.modesw .lbl.act{opacity:1;font-weight:700}
+.modesw .ico{display:none;width:1.25em;height:1.25em;vertical-align:-.25em}.modesw .lbl{opacity:.5;transition:opacity .15s}.modesw .lbl.act{opacity:1;font-weight:700}
 .modesw .track{position:relative;flex:none;width:2.7em;height:1.45em;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
 .modesw .knob{position:absolute;top:.14em;left:.14em;width:.9em;height:.9em;border-radius:50%;background:var(--ink);transition:transform .18s}
 .modesw[aria-checked=true] .knob{transform:translateX(1.25em)}

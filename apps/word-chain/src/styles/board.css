@@ -1,0 +1,42 @@
+.board { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* scores: you = yellow highlighter, opponent = blue highlighter (same colours as their word bubbles) */
+.scores { display: flex; gap: 8px; align-items: stretch; }
+.chip { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff; border: 2px solid var(--ink); border-radius: var(--blob); padding: 6px 14px; transition: background .15s, box-shadow .15s; }
+.chip.on { box-shadow: 0 3px 0 var(--ink); }
+.chip.me.on { background: var(--hl); }
+.chip.them.on { background: var(--hl-blue); }
+.chip span { font-family: var(--hand); font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip b { font-family: var(--head); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+
+/* whose turn (own row, centred), then the clock (own row, centred): a big banner + a glowing input when it is yours, dimmed input when it is not */
+.turn { width: 100%; padding: 4px 14px; border: 2px solid var(--ink); border-radius: var(--blob); font-family: var(--head); font-size: 1.3rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.turn.me { background: var(--hl); box-shadow: 0 4px 0 var(--ink); animation: nudge 1s ease-in-out infinite; }
+.turn.them { background: var(--hl-blue); border-style: dashed; color: var(--muted); animation: pulse 1.6s ease-in-out infinite; }
+.clock { display: flex; justify-content: center; align-items: baseline; gap: 16px; }
+.level { font-family: var(--head); font-size: 1.05rem; white-space: nowrap; }
+.secs { font-family: var(--head); font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.secs.low { color: var(--red); animation: pulse .5s infinite; }
+.timer { height: 12px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; overflow: hidden; }
+.timer i { display: block; height: 100%; background: var(--ink); transition: width 1s linear; }
+.timer.low i { background: var(--red); }
+.board[data-turn="me"] .dock input { box-shadow: 0 0 0 4px var(--hl); }
+.board[data-turn="them"] .dock { opacity: .55; }
+
+/* the chain of words */
+.chain { list-style: none; margin: 0; padding: 4px 2px 8px; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.tile { line-height: 1.35; padding: 8px 18px; border: 2px solid var(--ink); border-radius: 18px; font-family: var(--hand); font-size: 1.4rem; width: fit-content; max-width: 85%; box-shadow: 0 3px 0 var(--ink); animation: pop .18s cubic-bezier(.3, 1.6, .5, 1); }
+.tile.bot { align-self: flex-start; background: var(--hl-blue); border-bottom-left-radius: 5px; }
+.tile.you { align-self: flex-end; background: var(--hl); border-bottom-right-radius: 5px; }
+.tile.seed { align-self: center; max-width: 90%; text-align: center; background: #fff; border-style: dashed; margin-bottom: 4px; }
+.tile.seed small { display: block; font-family: var(--ui); font-size: .8rem; line-height: 1.2; color: var(--muted); }
+mark { background: var(--hl-blue); color: inherit; border-radius: 4px; padding: 0 3px; }
+.tile.bot mark { background: #fff; }
+.floor { display: flex; align-items: center; gap: 10px; color: var(--muted); font-family: var(--head); font-size: 1rem; }
+.floor::before, .floor::after { content: ""; flex: 1; border-top: 2px dashed var(--ink); opacity: .35; }
+.levelup { position: absolute; left: 50%; top: 40%; z-index: 5; padding: 6px 22px; border: 3px solid var(--ink); border-radius: var(--blob); background: var(--hl); box-shadow: 0 6px 0 var(--ink); font-family: var(--head); font-size: 2rem; white-space: nowrap; pointer-events: none; animation: stamp 1.8s ease-out forwards; }
+
+.dock { display: grid; grid-template-columns: 1fr auto; gap: 8px; transition: opacity .2s; }
+.dock input { text-align: left; }
+.hint { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--muted); font-size: 1rem; font-family: var(--hand); }
+.dock .msg { grid-column: 1 / -1; text-align: left; }

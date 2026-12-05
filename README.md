@@ -161,7 +161,7 @@ Both guards pick it up automatically.
 `pnpm-workspace.yaml` has a `catalog:` with one version for every library used by more than one app: react,
 react-dom, vite, @vitejs/plugin-react, typescript, @types/node, @types/react,
 @types/react-dom and firebase. Apps write `"react": "catalog:"`. Upgrade once, in one place, then `pnpm install`.
-A dependency used by a single app (e.g. `react-router-dom` in number-rush) keeps its own version in that app; move it
+A dependency used by a single app (e.g. `react-router-dom` in number-rush, `sql.js` in word-chain) keeps its own version in that app; move it
 into the catalog as soon as a second app uses it. pnpm stores each version once on disk and links it into every app.
 
 ## Adding an application

@@ -22,12 +22,10 @@
     "react-router-dom": "^7.18.1"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^4.0.0",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "firebase-tools": "^13.0.0",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import HandDrawnMark from './HandDrawnMark';
 import { useT } from './I18nProvider';
 import { boardAspect, layout, needsCue } from '@/lib/game';
@@ -17,7 +17,7 @@ const MIN_Z = 0.9, MAX_Z = 4, STEP = 0.01;
 const place = (v: number, size: number, s: number) => (s < 1 ? (size - size * s) / 2 : clamp(v, size - size * s, 0));
 
 // Press = one step; hold = repeat (1% steps would otherwise take 100 clicks to go from 100% to 200%).
-function StepButton({ label, onStep, children }: { label: string; onStep: () => void; children: string }) {
+function StepButton({ label, onStep, className, children }: { label: string; onStep: () => void; className: string; children: ReactNode }) {
   const wait = useRef<number | undefined>(undefined), rep = useRef<number | undefined>(undefined);
   const stop = useCallback(() => { window.clearTimeout(wait.current); window.clearInterval(rep.current); }, []);
   useEffect(() => stop, [stop]);
@@ -27,7 +27,7 @@ function StepButton({ label, onStep, children }: { label: string; onStep: () => 
     wait.current = window.setTimeout(() => { rep.current = window.setInterval(onStep, 50); }, 380);
   };
   return (
-    <button type="button" className="btn" aria-label={label} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+    <button type="button" className={'btn ' + className} aria-label={label} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
       onClick={(e) => { if (e.detail === 0) onStep(); /* keyboard: Enter / Space */ }}>{children}</button>
   );
 }
@@ -137,10 +137,10 @@ export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong, 
   return (
     <div className="boardwrap">
       <div className="row zoom" role="group" aria-label="Zoom">
-        <button type="button" className="btn primary focusbtn" aria-pressed={focus} aria-label={focus ? t('focus.exit') : t('focus.enter')} onClick={toggleFocus}>{focus ? '⤡' : '⤢'} <span className="lbl">{focus ? t('focus.exit') : t('focus.enter')}</span></button>
-        <StepButton label={t('zoom.out')} onStep={() => step(-STEP)}>−</StepButton>
-        <StepButton label={t('zoom.in')} onStep={() => step(STEP)}>+</StepButton>
-        <button type="button" className="btn" onClick={() => apply({ s: 1, x: 0, y: 0 })}>{t('zoom.fit')}</button>
+        <button type="button" className="btn primary focusbtn" aria-pressed={focus} aria-label={focus ? t('focus.exit') : t('focus.enter')} onClick={toggleFocus}>{focus ? <svg viewBox="0 0 24 24" width="1.25em" height="1.25em" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg> : <svg viewBox="0 0 24 24" width="1.25em" height="1.25em" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>} <span className="lbl">{focus ? t('focus.exit') : t('focus.enter')}</span></button>
+        <StepButton label={t('zoom.out')} className="zoomout" onStep={() => step(-STEP)}><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /></svg></StepButton>
+        <StepButton label={t('zoom.in')} className="zoomin" onStep={() => step(STEP)}><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M5 12h14" /></svg></StepButton>
+        <button type="button" className="btn fitbtn" aria-label={t('zoom.fit')} onClick={() => apply({ s: 1, x: 0, y: 0 })}><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="5" width="14" height="14" rx="2" /><path d="M9 12h6M12 9v6" /></svg> <span className="lbl">{t('zoom.fit')}</span></button>
         <span className="zl">{Math.round(z.s * 100)}%</span>
         <span className="hint">{t('zoom.hint')}</span>
         {zoomed && (

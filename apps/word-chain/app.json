@@ -1,0 +1,11 @@
+{
+  "name": "Word Chain",
+  "slug": "word-chain",
+  "description": "N\u1ed1i ch\u1eef: vietnamese / english word chain against the computer or a friend online.",
+  "tags": [
+    "Game",
+    "React",
+    "SQLite",
+    "Firebase"
+  ]
+}
