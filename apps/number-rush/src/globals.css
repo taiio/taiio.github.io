@@ -92,11 +92,12 @@ a{color:inherit}h1,h2{font-family:var(--head);line-height:1.15;margin:0 0 6px}h1
 .mark path{stroke-dasharray:1;stroke-dashoffset:0}.mark.draw path{animation:pen .28s ease-out both}@keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .mini{position:relative;flex:none;margin-left:auto;width:64px;background:rgba(255,252,245,.92);border:2px solid var(--ink);border-radius:8px;touch-action:none}
 .mini i{position:absolute;border:2px solid var(--ink);background:rgba(37,41,35,.08)}.mini b{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%}
-@media(prefers-reduced-motion:reduce){.mark.draw path,.wrong,.rip,.spin,.dots i,.seats li,.pl b.bump,.cnum strong,.cring circle,dialog[open]{animation:none}.bar i,.cell span,.btn{transition:none}}
+@media(prefers-reduced-motion:reduce){.mark.draw path,.wrong,.rip,.spin,.dots i,.dot,.seats li,.pl b.bump,.cnum strong,.cring circle,dialog[open]{animation:none}.bar i,.cell span,.btn{transition:none}}
 /* chat */
 .chatbox{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .chatbtn{position:relative;width:52px;height:52px;display:grid;place-items:center;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:12px 16px 10px 15px/15px 10px 16px 12px;cursor:pointer;touch-action:manipulation}
-.dot{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:var(--red);border:2px solid var(--paper)}
+.dot{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:var(--red);border:2px solid var(--paper);animation:dotblink 1s ease-in-out infinite}
+@keyframes dotblink{0%,100%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 rgba(220,38,38,.55)}50%{transform:scale(.8);opacity:.35;box-shadow:0 0 0 7px rgba(220,38,38,0)}}
 .chatp{width:min(340px,calc(100vw - 24px));background:var(--paper);border:2px solid var(--ink);border-radius:var(--blob);padding:2px 12px 12px}
 .chath{display:flex;justify-content:space-between;align-items:center;font-family:var(--head);font-size:1.2rem}.chatx{font-size:1.7rem;line-height:1;width:44px;height:44px;background:none;border:0;color:var(--ink);cursor:pointer}
 .chatp ul{list-style:none;margin:0;padding:0;height:min(240px,34vh);overflow:auto}.chatp li{padding:3px 0;overflow-wrap:anywhere}.chatp em{color:var(--muted);font-size:.85em}
@@ -128,19 +129,52 @@ dialog{background:var(--paper);color:var(--ink);border:2px solid var(--ink);bord
 /* focus mode: the arena (target + scores + board) fills the screen, like a video's full screen */
 .vpfit{display:contents}
 html.focus-lock{overflow:hidden}
-.arena.is-focus{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:2px;padding:8px 10px 6px;background:var(--paper);overflow:hidden}
-.is-focus .hud{flex:none;flex-wrap:nowrap;margin:0;gap:8px 14px}
-.is-focus .target strong{font-size:clamp(2.4rem,8vw,3.6rem)}.is-focus .target small:last-child{display:none}
-.is-focus .players{flex-wrap:nowrap;overflow-x:auto}
-.is-focus .bar{flex:none;margin:0 0 2px}
+.arena.is-focus{--fz:clamp(11px,1.7vmin,15px);position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:3px;padding:6px 8px;background:var(--paper);overflow:hidden;font-size:var(--fz)}
+/* everything around the board is sized from --fz (about 11-15px, from the SMALLER side of the screen), so a tablet or phone gives the room to the numbers */
+.is-focus .hud{flex:none;flex-wrap:nowrap;margin:0;gap:10px;align-items:center}
+.is-focus .target{display:flex;align-items:baseline;gap:6px;flex:none}
+.is-focus .target small{display:inline;font-size:1em}.is-focus .target small:last-child{display:none}
+.is-focus .target strong{font-size:2.4em;line-height:1}
+.is-focus .players{flex-wrap:nowrap;overflow-x:auto;gap:4px 8px;scrollbar-width:none}
+.is-focus .pl{flex:none;flex-wrap:nowrap;white-space:nowrap;padding:0 6px;border-bottom-width:3px}
+.is-focus .pl span{max-width:9ch;overflow:hidden;text-overflow:ellipsis}.is-focus .pl b{font-size:1.5em}.is-focus .pl small{display:none}.is-focus .pl .wins{font-size:.9em}
+.is-focus .bar{flex:none;height:4px;margin:0}
 .is-focus .boardwrap{flex:1;min-height:0;display:flex;flex-direction:column}
-.is-focus .zoom{flex:none;min-height:0;margin:2px 0}.is-focus .hint{display:none}.is-focus .mini{width:48px}
-.is-focus .vpfit{display:grid;place-items:center;flex:1;min-height:0;container-type:size}
+.is-focus .zoom{order:2;flex:none;min-height:0;margin:2px 0 0;gap:6px}.is-focus .hint{display:none}
+.is-focus .btn{font-size:1em;padding:.3em .75em;min-width:2.3em;box-shadow:0 2px 0 var(--ink)}
+.is-focus .zl{font-size:1em}
+.is-focus .mini{width:clamp(34px,7vmin,52px)}
+.is-focus .vpfit{order:1;display:grid;place-items:center;flex:1;min-height:0;container-type:size}
 .is-focus .vp{width:min(100cqw,calc(var(--ar,1)*100cqh))}
-.is-focus .status{flex:none;min-height:1.2em;margin:2px 0 0;font-size:.95rem}
+.is-focus .status{flex:none;min-height:0;margin:0;font-size:.95em}.is-focus .status:empty{display:none}
+.is-focus .modesw{font-size:.95em}
+@media(max-width:900px),(max-height:560px){.is-focus .focusbtn .lbl{display:none}}   /* small screens: the exit button is just the icon */
+/* a phone held sideways is short: the info moves to a narrow column on the left, the board gets the full height */
+@media(orientation:landscape) and (max-height:560px){
+  .arena.is-focus{display:grid;grid-template-columns:minmax(118px,21vw) 1fr;grid-template-rows:auto auto 1fr auto;column-gap:8px;row-gap:4px}
+  .is-focus .boardwrap{display:contents}
+  .is-focus .hud{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;gap:4px}
+  .is-focus .players{flex-direction:column;overflow:auto;max-height:34vh;width:100%}
+  .is-focus .bar{grid-column:1;grid-row:2}
+  .is-focus .status{grid-column:1;grid-row:3;overflow:auto}
+  .is-focus .zoom{grid-column:1;grid-row:4;flex-wrap:wrap;order:0}
+  .is-focus .vpfit{grid-column:2;grid-row:1 / 5;order:0}
+}
 .focusbtn{margin-right:4px}
 
 /* board shape picker: a little rectangle in the shape of the board */
 .segbtn.shape{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .shape-ico{display:inline-block;border:2px solid currentColor;border-radius:2px}
 .shape-ico.square{width:14px;height:14px}.shape-ico.wide{width:20px;height:12px}.shape-ico.tall{width:12px;height:20px}
+
+.fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+
+
+/* sound <-> voice switch */
+.modesw{display:inline-flex;align-items:center;gap:.5em;background:none;border:0;padding:0;font:inherit;font-family:var(--head);color:var(--ink);cursor:pointer}
+.modesw .lbl{opacity:.5;transition:opacity .15s}.modesw .lbl.act{opacity:1;font-weight:700}
+.modesw .track{position:relative;flex:none;width:2.7em;height:1.45em;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
+.modesw .knob{position:absolute;top:.14em;left:.14em;width:.9em;height:.9em;border-radius:50%;background:var(--ink);transition:transform .18s}
+.modesw[aria-checked=true] .knob{transform:translateX(1.25em)}
+.modesw[aria-checked=true] .track{background:var(--ink)}.modesw[aria-checked=true] .knob{background:var(--paper)}
+.modesw:active .knob{width:1.1em}

@@ -44,6 +44,9 @@ Firebase -> Authentication -> Settings -> Authorized domains -> add `<user>.gith
 - Press feedback: buttons push down and ripple, pending actions show a spinner, waiting states show animated dots.
 - **Board shape** (chosen when the room is created): Square, Wide (16:9 landscape) or Tall (9:16 portrait). Cells stay square; only the number of columns and rows changes. The form preselects Tall on a phone held upright. Rooms made before this existed are square.
 - **Number direction** (also chosen when the room is created): *Slight tilt* (readable) or *Any direction*: numbers can be sideways or upside down, like players sitting around a table. The 6/9 underline cue turns with the digit, so they stay distinguishable.
+- **Win / lose**: the winner gets fireworks over the screen and a crowd applauding; the loser gets a mocking "wah wah wah waaah" sad trombone (all synthesised, no audio files). Fireworks are skipped for "reduce motion".
+- **Sound / Voice switch** next to the target number (left/right): *Sound* = the game's own sounds (default); *Voice* = the browser's speech engine (Web Speech API) reads every new target number and the result in the room language, and the pick chimes stay quiet so they do not talk over it. Remembered; hidden where the browser cannot speak. Which voices exist depends on the device.
+- The red chat dot blinks while there are unread messages.
 - **Focus** button (like a video's full screen): the target number, scores and board fill the whole screen, so you can zoom in and still see
   which number to circle. **Back to normal view** (or Esc) returns. It also asks the browser for real full screen where that is allowed.
 - Numbers are sized to their own width, tilt and font (3-digit numbers are smaller and tilt less; the real digit size of the room's font is measured in the browser, so wide levels 4-5 fonts such as Rock Salt shrink to fit), so neighbours never overlap; this is tested.

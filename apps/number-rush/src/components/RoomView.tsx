@@ -6,6 +6,7 @@ import type { Wrong } from './Board';
 import ChatWidget from './ChatWidget';
 import CopyButton from './CopyButton';
 import ShareRoom from './ShareRoom';
+import SoundModeSwitch from './SoundModeSwitch';
 import { useLocale, useT } from './I18nProvider';
 import { Dots, Spinner } from './Spinner';
 import { useRoom } from '@/lib/useRoom';
@@ -13,6 +14,9 @@ import { useCountdown } from '@/lib/useCountdown';
 import { useBusy } from '@/lib/useBusy';
 import { useRoomSounds } from '@/lib/useRoomSounds';
 import { play } from '@/lib/sound';
+import { speak } from '@/lib/speech';
+import { soleWinner } from '@/lib/game';
+import Fireworks from './Fireworks';
 import { PENS } from '@/lib/pens';
 import { getNick, saveNick } from '@/lib/identity';
 import type { Player } from '@/lib/types';
@@ -45,6 +49,14 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
   const picks = useMemo(() => room?.picks ?? [], [room?.picks.length, room?.seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const finished = room?.status === 'finished';
   const fin = useRef(false); fin.current = finished;
+  // Read the numbers aloud (browser speech, off until the speaker button in the header is on): each new target, then the result.
+  const live = room?.status === 'playing' && cd.canPick, target = room?.target;
+  useEffect(() => { if (live && target) speak(String(target), locale); }, [live, target, locale]);
+  useEffect(() => {
+    if (!finished || !room) return;
+    const w = soleWinner(room.scores), name = room.players.find((p) => p.seat === w)?.nick;
+    speak(name ? t('result.wins', { name }) : t('result.draw'), locale);
+  }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
   // Stable props keep the memoized board from re-rendering on every chat message.
   const cfg = useMemo(() => room?.cfg, [room?.seed, room?.cfg.max, room?.cfg.font, room?.cfg.players]); // eslint-disable-line react-hooks/exhaustive-deps
   const pickRef = useRef<(n: number) => void>(() => {}), stablePick = useCallback((n: number) => pickRef.current(n), []);
@@ -147,6 +159,7 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
       ) : (
         <div className={'arena' + (focus ? ' is-focus' : '')}>
           <div className="hud">
+            <SoundModeSwitch />
             <div className="target"><small>{t('find')}</small><strong>{finished ? '✓' : room.target}</strong><small>{t('progress', { n: Math.min(room.target - 1, room.cfg.max), max: room.cfg.max })}</small></div>
             {playersStrip}
           </div>
@@ -158,6 +171,7 @@ export default function RoomView({ code, auto = false }: { code: string; auto?: 
 
       <ChatWidget chat={room.chat} meMid={me.mid} onSend={(text) => { void act('chat', { text }); }} />
 
+      {finished && seat !== null && soleWinner(room.scores) === seat && <Fireworks />}
       <dialog ref={dlg} aria-labelledby="rt" onClose={() => { if (fin.current) setClosed(true); }}>
         <h2 id="rt" style={winners.length === 1 ? { color: PENS[winners[0].seat].color } : undefined}>
           {winners.length === 1 ? t('result.wins', { name: winners[0].nick }) : t('result.draw')}

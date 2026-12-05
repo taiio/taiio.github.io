@@ -137,7 +137,7 @@ export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong, 
   return (
     <div className="boardwrap">
       <div className="row zoom" role="group" aria-label="Zoom">
-        <button type="button" className="btn primary focusbtn" aria-pressed={focus} onClick={toggleFocus}>{focus ? '⤡ ' + t('focus.exit') : '⤢ ' + t('focus.enter')}</button>
+        <button type="button" className="btn primary focusbtn" aria-pressed={focus} aria-label={focus ? t('focus.exit') : t('focus.enter')} onClick={toggleFocus}>{focus ? '⤡' : '⤢'} <span className="lbl">{focus ? t('focus.exit') : t('focus.enter')}</span></button>
         <StepButton label={t('zoom.out')} onStep={() => step(-STEP)}>−</StepButton>
         <StepButton label={t('zoom.in')} onStep={() => step(STEP)}>+</StepButton>
         <button type="button" className="btn" onClick={() => apply({ s: 1, x: 0, y: 0 })}>{t('zoom.fit')}</button>

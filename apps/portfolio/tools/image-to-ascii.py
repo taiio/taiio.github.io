@@ -16,7 +16,7 @@ RAMP = " .,:;-=+*#%@"   # sparse -> dense
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("image"); ap.add_argument("--cols", type=int, default=64); ap.add_argument("--aspect", type=float, default=0.5)
+    ap.add_argument("image"); ap.add_argument("--cols", type=int, default=64); ap.add_argument("--aspect", type=float, default=0.4, help="rows per column x this = height; lower = wider picture (a terminal cell is ~0.52 wide per tall)")
     ap.add_argument("--crop", default="0.2,0.07,0.8,0.97", help="left,top,right,bottom as fractions: the subject")
     a = ap.parse_args()
 

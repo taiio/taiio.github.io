@@ -65,10 +65,10 @@ export function catLines(): Line[] {
     for (let i = 0; i < art.length; ) {
       let j = i;
       while (j < art.length && ink[j] === ink[i]) j++;
-      parts.push({ text: art.slice(i, j), tone: INK_TONE[ink[i]], fit: { max: 11, cols } });
+      parts.push({ text: art.slice(i, j), tone: INK_TONE[ink[i]], fit: { max: 13, cols } });
       i = j;
     }
-    return parts.length ? parts : [{ text: "", fit: { max: 11, cols } }];
+    return parts.length ? parts : [{ text: "", fit: { max: 13, cols } }];
   });
 }
 
