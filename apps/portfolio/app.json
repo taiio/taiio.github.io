@@ -1,8 +1,0 @@
-{
-  "name": "Portfolio",
-  "slug": "portfolio",
-  "kind": "shell",
-  "basePath": "/",
-  "description": "Portfolio: a terminal-style page at the site root that lists the apps.",
-  "tags": []
-}
