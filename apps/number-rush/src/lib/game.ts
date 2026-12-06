@@ -47,7 +47,17 @@ export function tiltedBox(digits: number, rot: number, glyph: Glyph = DEFAULT_GL
 
 // Positions are percentages of the board, so every device draws the same board.
 // A number's size is capped so its tilted box fits inside its own cell: wide numbers (100, 256...) get smaller and tilt less.
-export function layout(seed: string, cfg: GameConfig, glyph: Glyph = DEFAULT_GLYPH): Item[] {
+/**
+ * Height / width of one cell once the board is stretched to fill a frame (1 = square cells, the natural board).
+ * In focus mode the board fills the whole frame, so on a wide screen the cells become wider than tall.
+ */
+export function cellRatio(w: number, h: number, cfg: GameConfig): number {
+  const r = (h / (cfg.rows + 2 * PAD)) / (w / (cfg.cols + 2 * PAD));
+  return Math.min(3, Math.max(0.35, Math.round(r * 50) / 50));   // quantised: no re-layout for every pixel of resizing
+}
+
+/** `rho` = cellRatio of the frame the board is drawn in. Positions never depend on it, only the size of the numbers does. */
+export function layout(seed: string, cfg: GameConfig, glyph: Glyph = DEFAULT_GLYPH, rho = 1): Item[] {
   const r = rng(h('L' + seed + cfg.max));
   const order = shuffle(cfg.max, rng(h('B' + seed + cfg.max)));
   const { cols } = cfg, W = cols + 2 * PAD, H = cfg.rows + 2 * PAD, u = 100 / W;
@@ -58,8 +68,9 @@ export function layout(seed: string, cfg: GameConfig, glyph: Glyph = DEFAULT_GLY
     // 'free': any direction, upside down included (6 and 9 stay apart through their underline cue, which turns with the digit)
     const rot = (r() * 2 - 1) * (cfg.spin === 'free' ? 180 : digits >= 3 ? 35 : 55);
     const box = tiltedBox(digits, rot, glyph);
-    const sz = Math.max(1, Math.min(u * (0.42 + Math.pow(r(), 1.5) * 0.4), (u * FILL) / Math.max(box.w, box.h))) * fontScale(cfg.font);
-    return { n, x, y, rot, sz, w: Math.min(u * 0.68, Math.max(u * 0.5, sz * 1.5)) };
+    const sz = Math.max(1, Math.min(u * (0.42 + Math.pow(r(), 1.5) * 0.4), Math.min((u * FILL) / box.w, (u * FILL * rho) / box.h))) * fontScale(cfg.font);   // must fit the cell's width AND its height
+    const tap = Math.min(1, rho) * u;   // the tap area is square, so it can be no bigger than the shorter side of the cell
+    return { n, x, y, rot, sz, w: Math.min(tap * 0.68, Math.max(tap * 0.5, sz * 1.5)) };
   });
 }
 

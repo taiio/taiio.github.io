@@ -19,7 +19,7 @@ const CONTENT: Record<Lang, { demo: string[]; sections: Section[] }> = {
         ],
       },
       { h: "⏱️ Thời gian và điểm", items: ["Mỗi lượt có 20 giây, hết giờ là thua.", "Mỗi từ đúng được 10 điểm cộng 1 điểm cho mỗi chữ cái, nên từ càng dài điểm càng cao."] },
-      { h: "🪜 Tầng", items: ["Cứ 5 từ là lên một tầng: màu giấy đổi, có hiệu ứng ăn mừng và một vạch phân tầng trên chuỗi từ."] },
+      { h: "🪜 Tầng", items: ["Cứ 5 từ là lên một tầng. Mỗi tầng màu giấy và bút dạ đổi sang màu RGB mới, đậm hơn tầng trước, âm thanh cũng cao dần lên. Có hiệu ứng ăn mừng và một vạch phân tầng trên chuỗi từ."] },
       { h: "🤖 Đấu với máy", items: ["Chọn ngôn ngữ rồi bấm Bắt đầu. Máy ra từ đầu tiên, bạn thắng khi máy không còn từ nào để nối."] },
       {
         h: "👥 Chơi 2 người online",
@@ -48,7 +48,7 @@ const CONTENT: Record<Lang, { demo: string[]; sections: Section[] }> = {
         ],
       },
       { h: "⏱️ Time and score", items: ["You get 20 seconds per turn. When time runs out, you lose.", "Each valid word scores 10 points plus 1 point per letter, so longer words score more."] },
-      { h: "🪜 Floors", items: ["Every 5 words you climb a floor: the paper changes colour, there is a little celebration, and a divider appears in the chain."] },
+      { h: "🪜 Floors", items: ["Every 5 words you climb a floor. Each floor shifts the paper and highlighter to a new, deeper RGB colour and the sounds get higher. There is a little celebration and a divider in the chain."] },
       { h: "🤖 Vs Computer", items: ["Pick a language and tap Start. The computer plays the first word. You win when it has no word left to chain."] },
       {
         h: "👥 2 players online",

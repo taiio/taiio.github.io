@@ -1,18 +1,21 @@
 /* Same look as number-rush: ruled paper, ink outlines, hand-drawn fonts, felt-tip highlights. */
 
-/* --h = hue of the paper. useDepthTheme() raises it floor by floor; registering it lets the browser animate the change. */
-@property --h { syntax: "<number>"; inherits: true; initial-value: 45; }
+/* Registered as <color> so the browser can fade between floors: useDepthTheme() overrides these five as you climb. */
+@property --paper   { syntax: "<color>"; inherits: true; initial-value: rgb(255 252 245); }
+@property --line    { syntax: "<color>"; inherits: true; initial-value: rgb(233 228 217); }
+@property --hl      { syntax: "<color>"; inherits: true; initial-value: rgb(255 228 138); }
+@property --hl-soft { syntax: "<color>"; inherits: true; initial-value: rgb(255 243 196); }
+@property --hl-blue { syntax: "<color>"; inherits: true; initial-value: rgb(207 230 255); }
 
 :root {
-  --h: 45;
-  --paper: hsl(var(--h) 100% 98%); --ink: #252923; --muted: #77766F; --line: hsl(var(--h) 30% 88%);
+  --paper: rgb(255 252 245); --ink: #252923; --muted: #77766F; --line: rgb(233 228 217);
   --blue: #2878E8; --red: #E34F55; --ok: #1E7B46; --bad: #B3261E;
-  --hl: hsl(var(--h) 100% 77%); --hl-soft: hsl(var(--h) 100% 88%); --hl-blue: #CFE6FF; --hl-red: #FFD1D1;   /* highlighter colours */
+  --hl: rgb(255 228 138); --hl-soft: rgb(255 243 196); --hl-blue: rgb(207 230 255);   /* highlighter colours */
   --hand: "Patrick Hand", "Comic Neue", "Segoe Print", cursive; --head: "Kalam", "Patrick Hand", cursive;
   --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
   --blob: 14px 22px 12px 20px / 20px 12px 22px 14px;                          /* slightly wobbly corners, like a hand-drawn box */
   color-scheme: light; font-family: var(--ui); color: var(--ink);
-  transition: --h 1.2s ease;
+  transition: --paper 1s, --line 1s, --hl 1s, --hl-soft 1s, --hl-blue 1s;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100dvh; background: var(--paper) repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); font-size: 16px; line-height: 1.5; }
@@ -72,6 +75,7 @@ input:focus { outline: none; box-shadow: 0 0 0 4px var(--hl-blue); }
 @keyframes nudge { 50% { transform: translateY(-3px); } }
 @keyframes pulse { 50% { opacity: .45; transform: scale(.94); } }
 @keyframes rise-up { to { transform: translateY(-125vh) rotate(360deg); } }
+@keyframes rgb { to { background-position: 200% 0; } }
 @keyframes beat { from { transform: scale(1.6); opacity: 0; } }
 @keyframes stamp { 0% { transform: translate(-50%, -50%) scale(2.2) rotate(-12deg); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1) rotate(-6deg); opacity: 0; } }
 @media (min-width: 700px) { .app { padding-top: 28px; } }

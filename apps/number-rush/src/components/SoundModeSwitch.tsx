@@ -10,9 +10,9 @@ export default function SoundModeSwitch() {
   const flip = () => { setVoiceOn(!voice); if (!voice) speak(t('voice.hello'), locale); };   // the sample also counts as the tap some browsers need
   return (
     <button type="button" role="switch" aria-checked={voice} className="modesw" onClick={flip} title={t('mode.title')}>
-      <span className={'lbl' + (voice ? '' : ' act')}>{t('mode.sound')}</span>
+      <span className={'lbl' + (voice ? '' : ' act')}><svg className="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6" /></svg><span className="txt">{t('mode.sound')}</span></span>
       <span className="track" aria-hidden="true"><span className="knob" /></span>
-      <span className={'lbl' + (voice ? ' act' : '')}>{t('mode.voice')}</span>
+      <span className={'lbl' + (voice ? ' act' : '')}><svg className="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H11l-4.5 4v-4H4z" /></svg><span className="txt">{t('mode.voice')}</span></span>
     </button>
   );
 }

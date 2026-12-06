@@ -14,7 +14,8 @@
 .turn.me { background: var(--hl); box-shadow: 0 4px 0 var(--ink); animation: nudge 1s ease-in-out infinite; }
 .turn.them { background: var(--hl-blue); border-style: dashed; color: var(--muted); animation: pulse 1.6s ease-in-out infinite; }
 .clock { display: flex; justify-content: center; align-items: baseline; gap: 16px; }
-.level { font-family: var(--head); font-size: 1.05rem; white-space: nowrap; }
+.level { font-family: var(--head); font-size: 1.05rem; white-space: nowrap; border-radius: 99px; padding: 0 10px; }
+.level.hot { border: 2px solid var(--ink); background: linear-gradient(90deg, #ff5f6d, #ffc371, #47e6b1, #5b8def, #c471ed, #ff5f6d) 0 0 / 200% 100%; animation: rgb 3s linear infinite; }  /* RGB strip from floor 4 up */
 .secs { font-family: var(--head); font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
 .secs.low { color: var(--red); animation: pulse .5s infinite; }
 .timer { height: 12px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; overflow: hidden; }

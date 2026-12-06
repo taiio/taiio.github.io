@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FONTS } from '../src/lib/fonts.ts';
-import { SHAPES, SPINS, isShape, isSpin, mk, layout, needsCue, validConfig, boardAspect, soleWinner, tiltedBox, PAD } from '../src/lib/game.ts';
+import { SHAPES, SPINS, cellRatio, isShape, isSpin, mk, layout, needsCue, validConfig, boardAspect, soleWinner, tiltedBox, PAD } from '../src/lib/game.ts';
 import { markShape, STYLES } from '../src/lib/mark.ts';
 import { DICT, t } from '../src/lib/i18n.ts';
 import type { Key } from '../src/lib/i18n.ts';
@@ -44,6 +44,22 @@ test('shapes: every shape holds all the numbers, wide is landscape, tall is port
   assert.ok(t.rows / t.cols > 1.4 && t.rows / t.cols < 2.4, `tall 100 is ${t.cols}x${t.rows}`);
   assert.ok(boardAspect(w) > 1 && boardAspect(t) < 1);
   assert.ok(isShape('wide') && !isShape('round') && !isShape(undefined));
+});
+test('stretching the board to fill a frame: positions never change, numbers shrink to the shorter side of their cell, nothing overlaps', () => {
+  assert.equal(cellRatio(100, 100 * ((mk(49).rows + 0.8) / (mk(49).cols + 0.8)), mk(49)), 1, 'a frame with the natural shape has square cells');
+  assert.ok(cellRatio(800, 300, mk(49)) < 1 && cellRatio(300, 800, mk(49)) > 1);
+  for (const rho of [0.5, 0.75, 1.5]) for (const max of [49, 100, 250]) {
+    const cfg = mk(max), base = layout('K7M2', cfg), a = layout('K7M2', cfg, undefined, rho);
+    const k = rho / boardAspect(cfg);   // height of the board in units of its width
+    a.forEach((i, n) => { assert.equal(i.x, base[n].x); assert.equal(i.y, base[n].y); });
+    if (rho < 1) assert.ok(a.every((i, n) => i.sz <= base[n].sz + 1e-9), 'wide cells: numbers are no bigger than in square cells');
+    const u = 100 / (cfg.cols + 2 * PAD);
+    assert.ok(a.every((i) => i.w <= Math.min(1, rho) * u * 0.68 + 1e-9), 'tap areas fit the cell');
+    const boxes = a.map((i) => { const b = tiltedBox(String(i.n).length, i.rot); return { x: i.x, y: i.y * k, hw: (b.w * i.sz) / 2, hh: (b.h * i.sz) / 2 }; });
+    for (let p = 0; p < boxes.length; p++) for (let q = p + 1; q < boxes.length; q++) {
+      assert.ok(!(Math.abs(boxes[p].x - boxes[q].x) < boxes[p].hw + boxes[q].hw && Math.abs(boxes[p].y - boxes[q].y) < boxes[p].hh + boxes[q].hh), `rho ${rho} max ${max}`);
+    }
+  }
 });
 test('spin: slight tilt stays readable; free spin turns numbers any way up to upside down, and still never overlaps', () => {
   assert.ok(isSpin('free') && isSpin('tilt') && !isSpin('upside') && SPINS.length === 2);

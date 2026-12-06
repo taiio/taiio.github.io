@@ -17,8 +17,17 @@ pnpm dev:app word-chain        # from the repo root, or `pnpm dev` here  ->  htt
 ## Online (Firebase Realtime Database)
 - This app has its **own** Firebase project, config (`.env`), `database.rules.json` and `firebase.json`; nothing is shared with the other apps.
 - Publish the rules from this folder: `npx firebase deploy --only database` (or paste `database.rules.json` in Console > Realtime Database > Rules).
-  Enable **Authentication > Anonymous** and add the site's domain to Authorized domains.
+  **Republish them whenever this file changes** (the chat added the `/chats` rules). Enable **Authentication > Anonymous** and add the site's domain to Authorized domains.
 - Create a room, share the 4-letter code or the `?room=ABCD` link; with 2 players the game counts down 5 s and starts.
+
+## Chat (same idea as number-rush)
+- The chat button (bottom of the game and in the countdown) opens a sheet: your messages on the right, the other player's on the left with their name, six quick emojis,
+  140 characters per message. While the sheet is closed, a **red badge blinks** with the number of unread messages and a soft "ting" plays.
+- Messages are database records at `/chats/<room code>/<id>`, not WebRTC: no TURN server, nothing to configure, works behind any network.
+  They live outside `/rooms/<code>` on purpose, because the game's transactions rewrite the whole room and would touch them.
+- Rules (`database.rules.json`): only the room's two players can read or write; a message is write-once, must carry the writer's own uid,
+  1-140 characters, nick up to 16, a server timestamp; only the host can delete the chat (done when the host leaves).
+- `src/online/chatLines.ts` is the pure part (ordering, limits), tested with `pnpm test`.
 
 ## Rules of the game
 - Vietnamese chains on the **last syllable** (học sinh -> sinh viên), English on the **last letter** (apple -> eagle).

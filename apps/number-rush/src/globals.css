@@ -129,7 +129,7 @@ dialog{background:var(--paper);color:var(--ink);border:2px solid var(--ink);bord
 /* focus mode: the arena (target + scores + board) fills the screen, like a video's full screen */
 .vpfit{display:contents}
 html.focus-lock{overflow:hidden}
-.arena.is-focus{--fz:clamp(11px,1.7vmin,15px);position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:4px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:var(--paper);overflow:hidden;font-size:var(--fz)}
+.arena.is-focus{--fz:clamp(11px,1.7vmin,15px);position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:4px;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:var(--paper);overflow:hidden;font-size:var(--fz)}
 /* one layout on every device: a slim info row on top, the board in the middle, a toolbar at the bottom (2 buttons left, 2 right).
    Everything around the board is sized from --fz (11-15px, from the SMALLER side of the screen), so the numbers get the room. */
 .is-focus .hud{flex:none;flex-wrap:nowrap;margin:0;gap:10px;align-items:center;padding-bottom:3px;border-bottom:1px solid var(--line)}
@@ -143,7 +143,8 @@ html.focus-lock{overflow:hidden}
 .is-focus .bar{flex:none;height:4px;margin:0}
 .is-focus .boardwrap{flex:1;min-height:0;display:flex;flex-direction:column}
 .is-focus .vpfit{order:1;display:grid;place-items:center;flex:1;min-height:0;container-type:size}
-.is-focus .vp{width:min(100cqw,calc(var(--ar,1)*100cqh))}
+/* the board is stretched to fill the whole frame: no empty strips at the sides (the numbers are sized for the cells they get, see cellRatio) */
+.is-focus .vp{width:100cqw;height:100cqh;aspect-ratio:auto!important}.is-focus .board{height:100%;aspect-ratio:auto!important}
 .is-focus .status{flex:none;min-height:0;margin:0;font-size:.95em}.is-focus .status:empty{display:none}
 /* toolbar: [exit][fit]   zoom %   [-][+] */
 .is-focus .zoom{order:2;display:flex;align-items:center;gap:6px;flex:none;min-height:0;margin:2px 0 0}.is-focus .hint{display:none}
@@ -155,7 +156,26 @@ html.focus-lock{overflow:hidden}
 .is-focus .zoomout{order:5!important}.is-focus .zoomin{order:6!important}
 @media(max-width:900px),(max-height:560px){.is-focus .zoom .btn .lbl{display:none}.is-focus .zoom .btn{padding:0;width:2.5em}}   /* small screens: icon-only buttons */
 @media(pointer:coarse){.is-focus .zoom .btn{min-width:40px;height:40px}}
-@media(max-width:700px){.is-focus .modesw .txt{display:none}.is-focus .modesw .ico{display:inline-block}.is-focus .pl .wins{display:none}}
+@media(max-width:700px){.is-focus .pl .wins{display:none}}
+/* small screens: the sound switch is a small icon pair on the right; the players get the room */
+@media(max-width:700px){
+  .modesw .txt{display:none}.modesw .ico{display:inline-block}
+  .modesw{order:3;flex:none;gap:.35em}
+  .hud{gap:8px 12px}
+  .hud .target{order:1;flex:none}
+  .hud .players{order:2;flex:1 1 9rem}
+}
+/* fewer empty strips on the sides of a phone */
+@media(max-width:600px){main{padding-inline:6px}}
+/* a phone / small tablet held sideways is short, not narrow: the four buttons go in two columns at the left and right edge,
+   so the board keeps the whole height */
+@media(orientation:landscape) and (max-height:760px){
+  .is-focus .boardwrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr);column-gap:6px;row-gap:6px}
+  .is-focus .zoom{display:contents}
+  .is-focus .vpfit{grid-column:2;grid-row:1 / -1;order:0}
+  .is-focus .focusbtn{grid-column:1;grid-row:1}.is-focus .fitbtn{grid-column:1;grid-row:2}.is-focus .zl{grid-column:1;grid-row:3;margin:0;font-size:.85em}
+  .is-focus .zoomin{grid-column:3;grid-row:1}.is-focus .zoomout{grid-column:3;grid-row:2}.is-focus .mini{grid-column:3;grid-row:3;margin:0;width:clamp(34px,6vw,48px)}
+}
 .focusbtn{margin-right:4px}
 
 /* board shape picker: a little rectangle in the shape of the board */

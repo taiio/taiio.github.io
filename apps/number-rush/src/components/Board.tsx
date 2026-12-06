@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import HandDrawnMark from './HandDrawnMark';
 import { useT } from './I18nProvider';
-import { boardAspect, layout, needsCue } from '@/lib/game';
+import { boardAspect, cellRatio, layout, needsCue } from '@/lib/game';
 import { PENS } from '@/lib/pens';
 import { fontStack } from '@/lib/fonts';
 import { glyphOf, measureGlyph } from '@/lib/glyphs';
@@ -55,7 +55,20 @@ export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong, 
     void measureGlyph(cfg.font).then((g) => { if (live) setGlyph(g); });
     return () => { live = false; };
   }, [cfg.font]);
-  const items = useMemo(() => layout(seed, cfg, glyph), [seed, cfg.max, glyph]); // eslint-disable-line react-hooks/exhaustive-deps
+  // In focus mode the board is stretched to fill the whole frame (no empty strips at the sides): measure it, and size the numbers
+  // for the cells they really get. Outside focus mode the board keeps its natural square cells.
+  const [frame, setFrame] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = vp.current;
+    if (!focus || !el) { setFrame(null); return; }
+    const measure = () => setFrame((f) => (f && Math.abs(f.w - el.clientWidth) < 2 && Math.abs(f.h - el.clientHeight) < 2 ? f : { w: el.clientWidth, h: el.clientHeight }));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [focus]);
+  const rho = frame ? cellRatio(frame.w, frame.h, cfg) : 1;
+  const items = useMemo(() => layout(seed, cfg, glyph, rho), [seed, cfg.max, glyph, rho]); // eslint-disable-line react-hooks/exhaustive-deps
   const at = useMemo(() => new Map(items.map((i) => [i.n, i])), [items]);
   const byN = useMemo(() => new Map(picks.map((p, i) => [p.n, { p, i }])), [picks]);
   const pickRef = useRef(onPick); pickRef.current = onPick;
@@ -145,7 +158,7 @@ export default memo(function Board({ cfg, seed, picks, animFrom, onPick, wrong, 
         <span className="hint">{t('zoom.hint')}</span>
         {zoomed && (
           // Mini map lives in the toolbar, not on top of the board: it used to hide the bottom-right numbers.
-          <div className="mini" aria-hidden="true" style={{ aspectRatio: ar }} onPointerDown={jump} onPointerMove={(e: ReactPointerEvent<HTMLDivElement>) => { if (e.buttons) jump(e); }}>
+          <div className="mini" aria-hidden="true" style={{ aspectRatio: frame ? frame.w / frame.h : ar }} onPointerDown={jump} onPointerMove={(e: ReactPointerEvent<HTMLDivElement>) => { if (e.buttons) jump(e); }}>
             <i style={{ left: `${(-z.x / z.W / z.s) * 100}%`, top: `${(-z.y / z.H / z.s) * 100}%`, width: `${100 / z.s}%`, height: `${100 / z.s}%` }} />
             {picks.map((p) => { const a = at.get(p.n); return a ? <b key={p.n} style={{ left: `${a.x}%`, top: `${a.y}%`, background: PENS[p.seat].color }} /> : null; })}
           </div>

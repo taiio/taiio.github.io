@@ -2,6 +2,10 @@
 let ctx: AudioContext | null = null;
 let muted = localStorage.getItem("muted") === "1";
 
+// Tầng càng cao âm thanh càng cao: mỗi tầng +2 nửa cung, tối đa một quãng tám.
+let pitch = 1;
+export const setSoundLevel = (level: number) => { pitch = 2 ** (Math.min(level * 2, 12) / 12); };
+
 export const isMuted = () => muted;
 export const setMuted = (m: boolean) => {
   muted = m;
@@ -15,8 +19,8 @@ function tone(freq: number, at: number, dur: number, type: OscillatorType, vol: 
   const o = ctx.createOscillator();
   const g = ctx.createGain();
   o.type = type;
-  o.frequency.setValueAtTime(freq, t);
-  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  o.frequency.setValueAtTime(freq * pitch, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to * pitch, t + dur);
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);

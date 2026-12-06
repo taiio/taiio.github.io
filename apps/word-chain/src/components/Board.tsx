@@ -4,7 +4,7 @@ import { Tile, type Entry } from "./Tile";
 import { last, levelOf, TURN_SECONDS, WORDS_PER_LEVEL, type Lang } from "../game/rules";
 import { useDepthTheme } from "../hooks/useDepthTheme";
 import { T } from "../i18n";
-import { sfx } from "../lib/sound";
+import { setSoundLevel, sfx } from "../lib/sound";
 
 type Side = "me" | "them";
 type Props = {
@@ -29,6 +29,10 @@ export function Board(p: Props) {
   const level = levelOf(p.chain.length - 1);
   const [burst, setBurst] = useState(0); // tầng vừa đạt, để hiện hiệu ứng lên tầng
   useDepthTheme(level);
+  useEffect(() => {
+    setSoundLevel(level); // khai báo trước hiệu ứng lên tầng để tiếng lên tầng đã ở cao độ mới
+    return () => setSoundLevel(0);
+  }, [level]);
 
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [p.chain.length]);
   useEffect(() => {
@@ -53,7 +57,7 @@ export function Board(p: Props) {
       {p.turn && <div className={`turn ${p.turn}`} role="status">{p.turn === "me" ? "👉" : "⏳"} {p.turnLabel}</div>}
       <div className="clock">
         <span className={`secs ${low ? "low" : ""}`}>⏱ {Math.max(p.left, 0)}s</span>
-        <span className="level">🔥 {t.floor(level + 1)}</span>
+        <span className={`level ${level >= 3 ? "hot" : ""}`}>🔥 {t.floor(level + 1)}</span>
       </div>
       <div className={`timer ${low ? "low" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={TURN_SECONDS} aria-valuenow={Math.max(p.left, 0)}>
         <i style={{ width: `${pct}%` }} />
