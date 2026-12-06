@@ -3,7 +3,7 @@ import { Board } from "../components/Board";
 import { LangPicker } from "../components/LangPicker";
 import { Result } from "../components/Result";
 import type { Entry } from "../components/Tile";
-import { exists, loadWords, pick } from "../game/dictionary";
+import { hasWord, loadWords, pick } from "../game/dictionary";
 import { first, last, norm, TURN_SECONDS, validShape, wordPoints, type Lang } from "../game/rules";
 import { T } from "../i18n";
 import { sfx } from "../lib/sound";
@@ -25,7 +25,8 @@ export function BotGame({ lang, wordLang, onWordLang, active, onExit }: Props) {
   const [input, setInput] = useState("");
   const [msg, setMsg] = useState("");
   const [left, setLeft] = useState(TURN_SECONDS);
-  const [busy, setBusy] = useState(false); // đang kiểm tra từ hoặc chờ máy trả lời
+  const [busy, setBusy] = useState(false); // máy đang nghĩ
+  const [loading, setLoading] = useState(false); // đang tải từ điển
   const [botTurn, setBotTurn] = useState(false);
   const [score, setScore] = useState(0);
   const [won, setWon] = useState(false);
@@ -48,7 +49,9 @@ export function BotGame({ lang, wordLang, onWordLang, active, onExit }: Props) {
   useEffect(() => { if (active && phase === "play" && !busy && left > 0 && left <= 5) sfx.tick(left <= 3); }, [left]);
 
   const start = async () => {
-    try { await loadWords(wordLang); } catch { return fail(t.loadFail); }
+    setLoading(true);
+    try { await loadWords(wordLang); } catch { setLoading(false); return fail(t.loadFail); }
+    setLoading(false);
     setChain([{ by: "seed", word: pick(wordLang, new Set())! }]);
     setScore(0);
     setLeft(TURN_SECONDS);
@@ -67,12 +70,9 @@ export function BotGame({ lang, wordLang, onWordLang, active, onExit }: Props) {
     if (first(wordLang, w) !== last(wordLang, prev)) return fail(t.badChain(last(wordLang, prev)));
     if (used.has(w)) return fail(t.used);
 
+    if (!hasWord(wordLang, w)) return fail(t.notFound);
+
     setBusy(true);
-    setMsg(t.checking);
-    if (!(await exists(wordLang, w))) {
-      setBusy(false);
-      return fail(t.notFound);
-    }
     const next: Entry[] = [...chain, { by: "you", word: w }];
     setChain(next);
     setBotTurn(true);
@@ -96,7 +96,7 @@ export function BotGame({ lang, wordLang, onWordLang, active, onExit }: Props) {
       <section className="hero">
         <p className="rule">{t.rule(wordLang)}</p>
         <LangPicker lang={lang} value={wordLang} onChange={onWordLang} />
-        <button className="primary big" onClick={start}>{t.start}</button>
+        <button className="primary big" onClick={start} disabled={loading}>{loading ? t.loadingWords : t.start}</button>
         <p className="msg" role="status">{msg}</p>
       </section>
     );

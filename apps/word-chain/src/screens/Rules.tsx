@@ -14,12 +14,12 @@ const CONTENT: Record<Lang, { demo: string[]; sections: Section[] }> = {
         items: [
           "Tiếng Việt: dùng từ ghép từ 2 tiếng trở lên. Tiếng đầu của từ mới phải trùng với tiếng cuối của từ trước, ví dụ học sinh → sinh viên.",
           "Tiếng Anh: từ từ 2 chữ cái trở lên. Chữ cái đầu của từ mới phải trùng với chữ cái cuối của từ trước, ví dụ apple → eagle.",
-          "Từ khởi đầu do hệ thống ra, nằm giữa màn hình. Từ nào cũng phải có trong từ điển và không được dùng lại trong cùng một ván.",
+          "Từ khởi đầu do hệ thống ra. Màn hình chỉ hiện từ hiện tại, to ở giữa, chữ cái hoặc tiếng cuối được tô đậm. Từ tiếng Anh có nghĩa tiếng Việt nhỏ bên dưới để bạn học thêm. Từ nào cũng phải có trong từ điển và không được dùng lại trong cùng một ván.",
           "Không phân biệt hoa thường, nhưng tiếng Việt phải gõ đúng dấu.",
         ],
       },
       { h: "⏱️ Thời gian và điểm", items: ["Mỗi lượt có 20 giây, hết giờ là thua.", "Mỗi từ đúng được 10 điểm cộng 1 điểm cho mỗi chữ cái, nên từ càng dài điểm càng cao."] },
-      { h: "🪜 Tầng", items: ["Cứ 5 từ là lên một tầng. Mỗi tầng màu giấy và bút dạ đổi sang màu RGB mới, đậm hơn tầng trước, âm thanh cũng cao dần lên. Có hiệu ứng ăn mừng và một vạch phân tầng trên chuỗi từ.", "Vòng tròn quanh số tầng cho biết còn bao nhiêu từ nữa là lên tầng, thanh thời gian cũng đổi dải màu theo từng tầng."] },
+      { h: "🪜 Tầng", items: ["Cứ 5 từ là lên một tầng. Mỗi tầng màu giấy và bút dạ đổi sang màu RGB mới, đậm hơn tầng trước, âm thanh cũng cao dần lên. Lên tầng có pháo bông ăn mừng.", "Vòng tròn quanh số tầng cho biết còn bao nhiêu từ nữa là lên tầng, thanh thời gian cũng đổi dải màu theo từng tầng."] },
       { h: "🤖 Đấu với máy", items: ["Chọn ngôn ngữ rồi bấm Bắt đầu. Máy ra từ đầu tiên, bạn thắng khi máy không còn từ nào để nối."] },
       {
         h: "👥 Chơi 2 người online",
@@ -45,12 +45,12 @@ const CONTENT: Record<Lang, { demo: string[]; sections: Section[] }> = {
         items: [
           "English: words of 2+ letters. The new word must start with the last letter of the previous word, e.g. apple → eagle.",
           "Vietnamese: compound words of 2+ syllables. The new word must start with the last syllable of the previous one, e.g. học sinh → sinh viên.",
-          "The starting word is chosen by the game and sits in the middle. Every word must exist in the dictionary and cannot be reused in the same game.",
+          "The starting word is chosen by the game. The screen shows only the current word, big in the middle, with the last letter or syllable highlighted. English words get a small Vietnamese meaning underneath so you can learn as you play. Every word must exist in the dictionary and cannot be reused in the same game.",
           "Case does not matter, but Vietnamese needs the correct accents.",
         ],
       },
       { h: "⏱️ Time and score", items: ["You get 20 seconds per turn. When time runs out, you lose.", "Each valid word scores 10 points plus 1 point per letter, so longer words score more."] },
-      { h: "🪜 Floors", items: ["Every 5 words you climb a floor. Each floor shifts the paper and highlighter to a new, deeper RGB colour and the sounds get higher. There is a little celebration and a divider in the chain.", "The ring around the floor number shows how many words are left to the next floor, and the timer bar changes its gradient with every floor."] },
+      { h: "🪜 Floors", items: ["Every 5 words you climb a floor. Each floor shifts the paper and highlighter to a new, deeper RGB colour and the sounds get higher. Climbing a floor sets off fireworks.", "The ring around the floor number shows how many words are left to the next floor, and the timer bar changes its gradient with every floor."] },
       { h: "🤖 Vs Computer", items: ["Pick a language and tap Start. The computer plays the first word. You win when it has no word left to chain."] },
       {
         h: "👥 2 players online",

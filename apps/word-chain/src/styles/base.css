@@ -8,21 +8,23 @@
 @property --hl-blue { syntax: "<color>"; inherits: true; initial-value: rgb(207 230 255); }
 @property --g1      { syntax: "<color>"; inherits: true; initial-value: rgb(255 196 0); }   /* time bar / floor ring gradient */
 @property --g2      { syntax: "<color>"; inherits: true; initial-value: rgb(255 138 0); }
+@property --bg1     { syntax: "<color>"; inherits: true; initial-value: rgb(255 246 221); }   /* page background gradient */
+@property --bg2     { syntax: "<color>"; inherits: true; initial-value: rgb(255 234 206); }
 @property --p       { syntax: "<number>"; inherits: false; initial-value: 0; }              /* floor progress, 0-100 */
 
 :root {
   --paper: rgb(255 252 245); --ink: #252923; --muted: #77766F; --line: rgb(233 228 217);
   --blue: #2878E8; --red: #E34F55; --ok: #1E7B46; --bad: #B3261E;
   --hl: rgb(255 228 138); --hl-soft: rgb(255 243 196); --hl-blue: rgb(207 230 255);   /* highlighter colours */
-  --g1: rgb(255 196 0); --g2: rgb(255 138 0);
+  --g1: rgb(255 196 0); --g2: rgb(255 138 0); --bg1: rgb(255 246 221); --bg2: rgb(255 234 206);
   --hand: "Patrick Hand", "Comic Neue", "Segoe Print", cursive; --head: "Kalam", "Patrick Hand", cursive;
   --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
   --blob: 14px 22px 12px 20px / 20px 12px 22px 14px;                          /* slightly wobbly corners, like a hand-drawn box */
   color-scheme: light; font-family: var(--ui); color: var(--ink);
-  transition: --paper 1s, --line 1s, --hl 1s, --hl-soft 1s, --hl-blue 1s, --g1 1s, --g2 1s;
+  transition: --paper 1s, --line 1s, --hl 1s, --hl-soft 1s, --hl-blue 1s, --g1 1s, --g2 1s, --bg1 1s, --bg2 1s;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100dvh; background: var(--paper) repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px); font-size: 16px; line-height: 1.5; }
+body { margin: 0; min-height: 100dvh; background: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px), linear-gradient(160deg, var(--bg1), var(--bg2)) fixed var(--paper); font-size: 16px; line-height: 1.5; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* layout shell */
@@ -86,6 +88,9 @@ input:focus { outline: none; box-shadow: 0 0 0 4px var(--hl-blue); }
 @keyframes cd-go { from { transform: scale(.3) rotate(-14deg); opacity: 0; } 70% { transform: scale(1.15) rotate(3deg); } to { transform: scale(1) rotate(0); opacity: 1; } }
 @keyframes bump { from { transform: scale(.4) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.25) rotate(6deg); opacity: 1; } to { transform: scale(1) rotate(0); } }
 @keyframes glow { from { box-shadow: 0 4px 0 var(--ink), 0 0 0 0 var(--g1); } to { box-shadow: 0 4px 0 var(--ink), 0 0 0 16px rgb(255 255 255 / 0); } }
+@keyframes word-in-r { from { opacity: 0; transform: translateX(70px) scale(.85); } }
+@keyframes word-in-l { from { opacity: 0; transform: translateX(-70px) scale(.85); } }
+@keyframes word-in-t { from { opacity: 0; transform: translateY(-50px) scale(.85); } }
 @keyframes ping { from { transform: scale(.2); opacity: .9; } to { transform: scale(1); opacity: 0; } }
 @keyframes stamp { 0% { transform: translate(-50%, -50%) scale(2.2) rotate(-12deg); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1) rotate(-6deg); opacity: 0; } }
 @media (min-width: 700px) { .app { padding-top: 28px; } }

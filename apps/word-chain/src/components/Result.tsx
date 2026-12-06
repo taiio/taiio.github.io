@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { Confetti } from "./Confetti";
+import { Fireworks } from "./Fireworks";
 
 export function Result({ win, title, sub, children }: { win: boolean; title: string; sub?: string; children: ReactNode }) {
   return (
     <div className="overlay">
-      {win && <Confetti />}
+      {win && <Fireworks bursts={7} />}
       <div className="dialog" role="dialog" aria-modal="true" aria-label={title}>
         <div className="emoji" aria-hidden>{win ? "🎉" : "⏰"}</div>
         <h2>{title}</h2>

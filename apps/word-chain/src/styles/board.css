@@ -41,9 +41,6 @@
 .tile.seed small { display: block; font-family: var(--ui); font-size: .8rem; line-height: 1.2; color: var(--muted); }
 mark { background: var(--hl-blue); color: inherit; border-radius: 4px; padding: 0 3px; }
 .tile.bot mark { background: #fff; }
-.floor { display: flex; align-items: center; gap: 10px; }
-.floor::before, .floor::after { content: ""; flex: 1; border-top: 2px dashed var(--ink); opacity: .35; }
-.floor span { padding: 2px 16px; border: 2px solid var(--ink); border-radius: 99px; font-family: var(--head); font-size: 1.15rem; box-shadow: 0 3px 0 var(--ink); }
 .levelup { position: absolute; left: 50%; top: 36%; z-index: 5; display: grid; justify-items: center; padding: 6px 38px 10px; border: 3px solid var(--ink); border-radius: var(--blob); background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 8px 0 var(--ink); line-height: 1; pointer-events: none; animation: stamp 1.8s ease-out forwards; }
 .levelup small { font-family: var(--head); font-size: 1.1rem; letter-spacing: .2em; }
 .levelup b { font-family: var(--head); font-size: 4.6rem; }
@@ -55,3 +52,17 @@ mark { background: var(--hl-blue); color: inherit; border-radius: 4px; padding: 
 
 .len { font-family: var(--hand); }
 .len.on { background: var(--hl); border-radius: 99px; padding: 0 10px; color: var(--ink); }
+
+/* current word: big, centred, hand-lettered; the joining letter is inverted; meaning below in small pale text */
+.stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 8px; text-align: center; }
+.stage.you { --word-hl: var(--hl); }
+.stage.bot { --word-hl: var(--hl-blue); }
+.stage.seed { --word-hl: var(--line); }
+.stage-tag { font-family: var(--hand); font-size: 1.05rem; color: var(--muted); }
+.word { font-family: var(--head); font-size: clamp(3.2rem, 15vw, 6rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.word span { padding: 0 .1em; background: linear-gradient(transparent 60%, var(--word-hl) 60%); }
+.word mark { background: var(--ink); color: var(--paper); border-radius: .14em; padding: 0 .08em; }
+.stage.you .word { animation: word-in-r .4s cubic-bezier(.2, 1.5, .4, 1); }
+.stage.bot .word { animation: word-in-l .4s cubic-bezier(.2, 1.5, .4, 1); }
+.stage.seed .word { animation: word-in-t .5s cubic-bezier(.2, 1.5, .4, 1); }
+.meaning { margin: 0; min-height: 1.6em; font-family: var(--hand); font-size: 1.2rem; color: var(--muted); opacity: .75; }

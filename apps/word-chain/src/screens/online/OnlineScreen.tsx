@@ -3,7 +3,7 @@ import { Board } from "../../components/Board";
 import { ChatSheet, ChatToggle } from "../../components/Chat";
 import { Result } from "../../components/Result";
 import type { Entry } from "../../components/Tile";
-import { exists, loadWords, pick } from "../../game/dictionary";
+import { hasWord, loadWords, pick } from "../../game/dictionary";
 import { COUNTDOWN_SECONDS, first, last, letterCount, minLenAt, norm, NO_RULE, TURN_SECONDS, validShape, wordPoints, type Lang, type RoomRule } from "../../game/rules";
 import { useAuth } from "../../hooks/useAuth";
 import { useChat } from "../../hooks/useChat";
@@ -138,8 +138,8 @@ export function OnlineScreen({ lang, wordLang, onWordLang, quick: quickIntent, i
     const need = minLenAt(room.rule, room.words.length); // luật phòng: từ tầng N trở đi từ phải đủ dài
     if (letterCount(w) < need) return fail(t.tooShort(need));
     setBusy(true);
-    setMsg(t.checking);
-    if (!(await exists(l, w))) {
+    await loadWords(l).catch(() => {}); // khách có thể chưa kịp tải xong từ điển
+    if (!hasWord(l, w)) {
       setBusy(false);
       return fail(t.notFound);
     }

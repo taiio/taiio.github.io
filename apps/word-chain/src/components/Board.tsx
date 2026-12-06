@@ -1,8 +1,10 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { Confetti } from "./Confetti";
-import { Tile, type Entry } from "./Tile";
+import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { Fireworks } from "./Fireworks";
+import type { Entry } from "./Tile";
+import { WordStage } from "./WordStage";
 import { last, levelOf, minLenAt, NO_RULE, TURN_SECONDS, WORDS_PER_LEVEL, type Lang, type RoomRule } from "../game/rules";
-import { floorGradient, useDepthTheme } from "../hooks/useDepthTheme";
+import { floorColors, useDepthTheme } from "../hooks/useDepthTheme";
+import { useMeaning } from "../hooks/useMeaning";
 import { T } from "../i18n";
 import { setSoundLevel, sfx } from "../lib/sound";
 
@@ -10,7 +12,7 @@ type Side = "me" | "them";
 type Props = {
   lang: Lang; // ngôn ngữ giao diện
   wordLang: Lang; // ngôn ngữ nối chữ của ván
-  chain: Entry[]; // chain[0] là từ khởi đầu
+  chain: Entry[]; // chain[0] là từ khởi đầu; màn hình chỉ hiện từ cuối cùng
   chips: { label: string; value: number; side: Side }[];
   turn: Side | null; // null khi ván đã kết thúc
   turnLabel: string;
@@ -28,12 +30,10 @@ type Props = {
 export function Board(p: Props) {
   const t = T[p.lang];
   const rule = p.rule ?? NO_RULE;
-  const end = useRef<HTMLLIElement>(null);
   const level = levelOf(p.chain.length - 1);
   const [burst, setBurst] = useState(0); // tầng vừa đạt, để hiện hiệu ứng lên tầng
   useDepthTheme(level);
 
-  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [p.chain.length]);
   useEffect(() => {
     setSoundLevel(level); // khai báo trước hiệu ứng lên tầng để tiếng lên tầng đã ở cao độ mới
     return () => setSoundLevel(0);
@@ -46,7 +46,11 @@ export function Board(p: Props) {
     return () => clearTimeout(id);
   }, [level]);
 
-  const key = last(p.wordLang, p.chain[p.chain.length - 1].word);
+  const current = p.chain[p.chain.length - 1];
+  const { meaning, loading } = useMeaning(p.wordLang, current.word);
+  const theirName = p.chips.find((c) => c.side === "them")?.label ?? t.opp;
+  const tag = current.by === "seed" ? t.seed : current.by === "you" ? t.byYou : t.playedBy(theirName);
+  const key = last(p.wordLang, current.word);
   const need = minLenAt(rule, p.chain.length); // độ dài tối thiểu của từ sắp đánh
   const low = p.left <= 5;
   const pct = Math.max(0, Math.min(100, (p.left / TURN_SECONDS) * 100));
@@ -69,20 +73,10 @@ export function Board(p: Props) {
       <div className={`timer ${low ? "low" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={TURN_SECONDS} aria-valuenow={Math.max(p.left, 0)}>
         <i style={{ width: `${100 - pct}%` }} />
       </div>
-      <ul className="chain">
-        {p.chain.map((c, i) => (
-          <Fragment key={i}>
-            {i > 0 && i % WORDS_PER_LEVEL === 0 && (
-              <li className="floor" aria-hidden><span style={{ background: floorGradient(i / WORDS_PER_LEVEL) }}>🔥 {t.floor(i / WORDS_PER_LEVEL + 1)}</span></li>
-            )}
-            <Tile lang={p.wordLang} entry={c} label={i === 0 ? t.seed : undefined} />
-          </Fragment>
-        ))}
-        <li ref={end} aria-hidden />
-      </ul>
+      <WordStage wordLang={p.wordLang} entry={current} tag={tag} meaning={meaning} loading={loading} />
       {burst > 0 && (
         <>
-          <Confetti key={burst} count={90} />
+          <Fireworks key={burst} bursts={3} colors={floorColors(burst)} />
           <div className="levelup" key={`t${burst}`} role="status" aria-label={t.floor(burst + 1)}><small>🔥 {t.floorLabel}</small><b>{burst + 1}</b></div>
         </>
       )}

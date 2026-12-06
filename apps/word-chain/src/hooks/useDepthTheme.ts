@@ -32,16 +32,13 @@ const BARS: [RGB, RGB][] = [
   [[60, 140, 255], [0, 200, 170]],
 ];
 
-const VARS = ["--paper", "--line", "--hl", "--hl-soft", "--hl-blue", "--g1", "--g2"];
+const VARS = ["--paper", "--line", "--hl", "--hl-soft", "--hl-blue", "--g1", "--g2", "--bg1", "--bg2"];
 
 const rgb = (c: RGB) => `rgb(${c.join(" ")})`;
 const mix = (a: RGB, b: RGB, t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(" ")})`;
 
-/** Gradient riêng của một tầng (dùng cho vạch phân tầng, mỗi vạch giữ màu của tầng mình). */
-export const floorGradient = (level: number) => {
-  const [a, b] = BARS[level % BARS.length];
-  return `linear-gradient(90deg, ${rgb(a)}, ${rgb(b)})`;
-};
+/** Hai màu gradient của một tầng (dùng cho pháo bông lên tầng). */
+export const floorColors = (level: number) => BARS[level % BARS.length].map(rgb);
 
 /** Hoàn thành mỗi tầng thì giấy và bút dạ đổi sang màu RGB mới và đậm hơn (CSS chuyển màu mượt). Tầng 1 giữ nguyên màu gốc. */
 export function useDepthTheme(level: number) {
@@ -57,6 +54,9 @@ export function useDepthTheme(level: number) {
     const [g1, g2] = BARS[level % BARS.length];
     root.setProperty("--g1", rgb(g1));
     root.setProperty("--g2", rgb(g2));
+    // Nền trang: gradient chéo từ giấy pha màu g1 sang giấy pha màu g2, càng lên tầng càng đậm
+    root.setProperty("--bg1", mix(PAPER, g1, 0.1 + 0.25 * depth));
+    root.setProperty("--bg2", mix(PAPER, g2, 0.16 + 0.34 * depth));
     return () => {
       VARS.forEach((v) => root.removeProperty(v));
     };
