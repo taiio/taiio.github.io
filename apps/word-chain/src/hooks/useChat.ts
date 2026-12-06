@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MAX_CHAT, openChat, type ChatLink } from "../online/chat";
+import { openChat, type ChatLink } from "../online/chat";
+import { cleanChat } from "../online/chatText";
 import { sfx } from "../lib/sound";
 
 export type ChatMsg = { id: number; mine: boolean; text: string };
@@ -47,7 +48,7 @@ export function useChat(code: string, role: 0 | 1 | -1, peer: string) {
   }, [role, peer, connected, attempt]);
 
   const send = useCallback((raw: string) => {
-    const text = raw.trim().slice(0, MAX_CHAT);
+    const text = cleanChat(raw);
     if (!text || !link.current?.send(text)) return false;
     setMessages((m) => [...m.slice(-(KEEP - 1)), { id: ++seq.current, mine: true, text }]);
     return true;

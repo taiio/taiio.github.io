@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Lang } from "../game/rules";
 import type { ChatMsg } from "../hooks/useChat";
-import { MAX_CHAT } from "../online/chat";
+import { MAX_CHAT } from "../online/chatText";
 import { T } from "../i18n";
 
 export function ChatToggle({ lang, unread, onClick }: { lang: Lang; unread: number; onClick: () => void }) {

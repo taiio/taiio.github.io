@@ -4,7 +4,7 @@ import { ChatSheet, ChatToggle } from "../../components/Chat";
 import { Result } from "../../components/Result";
 import type { Entry } from "../../components/Tile";
 import { exists, loadWords, pick } from "../../game/dictionary";
-import { COUNTDOWN_SECONDS, first, last, norm, TURN_SECONDS, validShape, wordPoints, type Lang } from "../../game/rules";
+import { COUNTDOWN_SECONDS, first, last, letterCount, minLenAt, norm, NO_RULE, TURN_SECONDS, validShape, wordPoints, type Lang, type RoomRule } from "../../game/rules";
 import { useAuth } from "../../hooks/useAuth";
 import { useChat } from "../../hooks/useChat";
 import { useElapsed } from "../../hooks/useElapsed";
@@ -13,15 +13,17 @@ import { T } from "../../i18n";
 import { sfx } from "../../lib/sound";
 import { clearSignals } from "../../online/chat";
 import { firebaseEnabled } from "../../online/firebase";
+import { cancelSearch, findMatch } from "../../online/matchmaking";
 import { beginCountdown, claimTimeout, createRoom, getPlayerId, joinRoom, leaveRoom, playMove, startGame, watchRoom, type Room } from "../../online/rooms";
 import { explainError, withTimeout } from "../../online/util";
 import { Countdown, Lobby } from "./Lobby";
 import { Menu } from "./Menu";
+import { Searching } from "./Searching";
 
-type Props = { lang: Lang; onLang: (l: Lang) => void; initialCode: string; onExit: () => void };
+type Props = { lang: Lang; wordLang: Lang; onWordLang: (l: Lang) => void; quick: boolean; initialCode: string; onExit: () => void; onPlayBot: () => void };
 
 /** Chơi 2 người online. Firebase chỉ lưu thông tin phòng; điểm tự tính từ danh sách từ; chat đi P2P. */
-export function OnlineScreen({ lang, onLang, initialCode, onExit }: Props) {
+export function OnlineScreen({ lang, wordLang, onWordLang, quick: quickIntent, initialCode, onExit, onPlayBot }: Props) {
   const t = T[lang];
   const auth = useAuth();
   const [code, setCode] = useState(() => sessionStorage.getItem("room") || ""); // F5 không làm mất phòng
@@ -34,6 +36,8 @@ export function OnlineScreen({ lang, onLang, initialCode, onExit }: Props) {
   const [busy, setBusy] = useState(false); // đang kiểm tra / gửi từ
   const [working, setWorking] = useState(false); // đang tạo / vào phòng
   const [chatOpen, setChatOpen] = useState(false);
+  const [rule, setRule] = useState<RoomRule>(NO_RULE); // luật phòng sắp tạo
+  const [searching, setSearching] = useState(false); // đang chờ ghép cặp ngẫu nhiên
 
   const me = (room ? room.players.indexOf(getPlayerId()) : -1) as 0 | 1;
   const elapsed = useElapsed(room ? `${room.status}-${room.round}-${room.words.length}` : "");
@@ -44,7 +48,7 @@ export function OnlineScreen({ lang, onLang, initialCode, onExit }: Props) {
 
   const fail = (m: string) => { sfx.error(); setMsg(m); };
   const myName = () => name.trim().slice(0, 20) || t.guestName;
-  const reset = () => { sessionStorage.removeItem("room"); setCode(""); setRoom(null); setInput(""); setMsg(""); setChatOpen(false); };
+  const reset = () => { sessionStorage.removeItem("room"); setCode(""); setRoom(null); setInput(""); setMsg(""); setChatOpen(false); setSearching(false); };
   const enter = (c: string) => {
     localStorage.setItem("name", myName());
     sessionStorage.setItem("room", c);
@@ -67,6 +71,7 @@ export function OnlineScreen({ lang, onLang, initialCode, onExit }: Props) {
     );
   }, [code, auth]);
   useEffect(() => { if (room && me < 0) reset(); }, [room, me]);
+  useEffect(() => { if (room && room.status !== "lobby") setSearching(false); }, [room?.status]); // có người vào phòng = ghép xong
   useEffect(() => { if (room) loadWords(room.lang).catch(() => {}); }, [room?.lang]);
   useEffect(() => {
     // Hết giờ thì tự nhận thua; nếu đối thủ im lặng quá 3 giây sau hạn thì xử họ thua.
@@ -84,9 +89,27 @@ export function OnlineScreen({ lang, onLang, initialCode, onExit }: Props) {
   const create = async () => {
     setMsg("");
     setWorking(true);
-    try { enter(await withTimeout(createRoom(lang, myName()))); }
+    try { enter(await withTimeout(createRoom(wordLang, myName(), rule))); }
     catch (e) { console.error(e); setMsg(explainError(e, t)); }
     setWorking(false);
+  };
+  const quick = async () => {
+    setMsg("");
+    setWorking(true);
+    try {
+      const m = await withTimeout(findMatch(wordLang, myName()), 15000);
+      setSearching(m.waiting);
+      enter(m.code);
+    } catch (e) { console.error(e); setMsg(explainError(e, t)); }
+    setWorking(false);
+  };
+  const stopSearch = async () => {
+    await cancelSearch(room?.lang ?? wordLang);
+    await leave();
+  };
+  const playBot = async () => {
+    await stopSearch();
+    onPlayBot();
   };
   const join = async () => {
     const c = joinCode.trim().toUpperCase();
@@ -109,9 +132,11 @@ export function OnlineScreen({ lang, onLang, initialCode, onExit }: Props) {
     if (!room || busy || !w || room.turn !== me) return;
     const l = room.lang;
     const prev = room.words[room.words.length - 1];
-    if (!validShape(l, w)) return fail(t.badShape);
+    if (!validShape(l, w)) return fail(t.badShape(l));
     if (first(l, w) !== last(l, prev)) return fail(t.badChain(last(l, prev)));
     if (room.words.includes(w)) return fail(t.used);
+    const need = minLenAt(room.rule, room.words.length); // luật phòng: từ tầng N trở đi từ phải đủ dài
+    if (letterCount(w) < need) return fail(t.tooShort(need));
     setBusy(true);
     setMsg(t.checking);
     if (!(await exists(l, w))) {
@@ -134,8 +159,8 @@ export function OnlineScreen({ lang, onLang, initialCode, onExit }: Props) {
   if (auth === "wait") return <p className="rule">{t.checking}</p>;
 
   if (!code)
-    return <Menu lang={lang} onLang={onLang} invite={invite} name={name} setName={setName} joinCode={joinCode} setJoinCode={setJoinCode}
-      working={working} msg={msg} onCreate={create} onJoin={join} onBack={onExit} />;
+    return <Menu lang={lang} wordLang={wordLang} onWordLang={onWordLang} rule={rule} setRule={setRule} quick={quickIntent} invite={invite} name={name} setName={setName} joinCode={joinCode} setJoinCode={setJoinCode}
+      working={working} msg={msg} onCreate={create} onQuick={quick} onJoin={join} onBack={onExit} />;
   if (!room) return <p className="rule">{t.checking}</p>;
   if (room.status === "closed")
     return <section className="hero"><p className="rule">{t.closed}</p><button className="primary" onClick={reset}>{t.back}</button></section>;
@@ -145,7 +170,9 @@ export function OnlineScreen({ lang, onLang, initialCode, onExit }: Props) {
 
   let body: ReactNode;
   if (room.status === "lobby") {
-    body = <Lobby {...common} code={code} />;
+    body = searching
+      ? <Searching lang={lang} wordLang={room.lang} onCancel={stopSearch} onPlayBot={playBot} />
+      : <Lobby {...common} code={code} />;
   } else if (room.status === "countdown") {
     body = <Countdown {...common} count={count} extra={chatToggle} />;
   } else {
@@ -160,7 +187,7 @@ export function OnlineScreen({ lang, onLang, initialCode, onExit }: Props) {
     const won = room.winner === me;
     body = (
       <>
-        <Board lang={lang} chain={chain} left={left} msg={msg} input={input} setInput={setInput} onSubmit={submit} extra={chatToggle}
+        <Board lang={lang} wordLang={room.lang} rule={room.rule} chain={chain} left={left} msg={msg} input={input} setInput={setInput} onSubmit={submit} extra={chatToggle}
           chips={[{ label: room.names[me], value: scores[me], side: "me" }, { label: oppName, value: scores[1 - me], side: "them" }]}
           turn={room.status === "playing" ? (myTurn ? "me" : "them") : null}
           turnLabel={myTurn ? t.yourTurn : t.turnOf(oppName)}

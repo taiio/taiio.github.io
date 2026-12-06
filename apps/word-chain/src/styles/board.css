@@ -13,14 +13,22 @@
 .turn { width: 100%; padding: 4px 14px; border: 2px solid var(--ink); border-radius: var(--blob); font-family: var(--head); font-size: 1.3rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .turn.me { background: var(--hl); box-shadow: 0 4px 0 var(--ink); animation: nudge 1s ease-in-out infinite; }
 .turn.them { background: var(--hl-blue); border-style: dashed; color: var(--muted); animation: pulse 1.6s ease-in-out infinite; }
-.clock { display: flex; justify-content: center; align-items: baseline; gap: 16px; }
-.level { font-family: var(--head); font-size: 1.05rem; white-space: nowrap; border-radius: 99px; padding: 0 10px; }
-.level.hot { border: 2px solid var(--ink); background: linear-gradient(90deg, #ff5f6d, #ffc371, #47e6b1, #5b8def, #c471ed, #ff5f6d) 0 0 / 200% 100%; animation: rgb 3s linear infinite; }  /* RGB strip from floor 4 up */
-.secs { font-family: var(--head); font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.clock { display: flex; justify-content: center; align-items: center; gap: 18px; }
+.secs { font-family: var(--head); font-weight: 700; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .secs.low { color: var(--red); animation: pulse .5s infinite; }
-.timer { height: 12px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; overflow: hidden; }
-.timer i { display: block; height: 100%; background: var(--ink); transition: width 1s linear; }
-.timer.low i { background: var(--red); }
+
+/* floor badge: big number, ring = progress to the next floor, gradient follows the floor (--g1 / --g2) */
+.floorbadge { --p: 0; position: relative; width: 70px; height: 70px; flex: none; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: #fff; box-shadow: 0 4px 0 var(--ink); transition: --p .5s ease; animation: bump .6s cubic-bezier(.2, 1.6, .4, 1); }
+.floorbadge::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(var(--g1), var(--g2) calc(var(--p) * 1%), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 0); mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 0); }
+.floorbadge span { position: relative; display: grid; justify-items: center; line-height: 1; }
+.floorbadge small { font: 700 .55rem var(--ui); letter-spacing: .1em; color: var(--muted); }
+.floorbadge b { font-family: var(--head); font-size: 2rem; }
+.floorbadge.hot { animation: bump .6s cubic-bezier(.2, 1.6, .4, 1), glow 1.8s ease-out .6s infinite; }  /* pulsing halo from floor 4 up */
+
+/* time bar: the gradient is fixed to the track and the white cover eats it from the right */
+.timer { position: relative; height: 14px; border: 2px solid var(--ink); border-radius: 99px; background: linear-gradient(90deg, var(--g1), var(--g2)); overflow: hidden; }
+.timer i { position: absolute; top: 0; right: 0; bottom: 0; background: #fff; transition: width 1s linear; }
+.timer.low { background: linear-gradient(90deg, var(--red), #ff9a3d); }
 .board[data-turn="me"] .dock input { box-shadow: 0 0 0 4px var(--hl); }
 .board[data-turn="them"] .dock { opacity: .55; }
 
@@ -33,11 +41,17 @@
 .tile.seed small { display: block; font-family: var(--ui); font-size: .8rem; line-height: 1.2; color: var(--muted); }
 mark { background: var(--hl-blue); color: inherit; border-radius: 4px; padding: 0 3px; }
 .tile.bot mark { background: #fff; }
-.floor { display: flex; align-items: center; gap: 10px; color: var(--muted); font-family: var(--head); font-size: 1rem; }
+.floor { display: flex; align-items: center; gap: 10px; }
 .floor::before, .floor::after { content: ""; flex: 1; border-top: 2px dashed var(--ink); opacity: .35; }
-.levelup { position: absolute; left: 50%; top: 40%; z-index: 5; padding: 6px 22px; border: 3px solid var(--ink); border-radius: var(--blob); background: var(--hl); box-shadow: 0 6px 0 var(--ink); font-family: var(--head); font-size: 2rem; white-space: nowrap; pointer-events: none; animation: stamp 1.8s ease-out forwards; }
+.floor span { padding: 2px 16px; border: 2px solid var(--ink); border-radius: 99px; font-family: var(--head); font-size: 1.15rem; box-shadow: 0 3px 0 var(--ink); }
+.levelup { position: absolute; left: 50%; top: 36%; z-index: 5; display: grid; justify-items: center; padding: 6px 38px 10px; border: 3px solid var(--ink); border-radius: var(--blob); background: linear-gradient(135deg, var(--g1), var(--g2)); box-shadow: 0 8px 0 var(--ink); line-height: 1; pointer-events: none; animation: stamp 1.8s ease-out forwards; }
+.levelup small { font-family: var(--head); font-size: 1.1rem; letter-spacing: .2em; }
+.levelup b { font-family: var(--head); font-size: 4.6rem; }
 
 .dock { display: grid; grid-template-columns: 1fr auto; gap: 8px; transition: opacity .2s; }
 .dock input { text-align: left; }
 .hint { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--muted); font-size: 1rem; font-family: var(--hand); }
 .dock .msg { grid-column: 1 / -1; text-align: left; }
+
+.len { font-family: var(--hand); }
+.len.on { background: var(--hl); border-radius: 99px; padding: 0 10px; color: var(--ink); }

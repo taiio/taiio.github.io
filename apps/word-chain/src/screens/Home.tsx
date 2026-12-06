@@ -4,7 +4,7 @@ import type { Lang } from "../game/rules";
 
 const GLYPHS: Record<Lang, string> = { en: "ABCDEFGHIKLMNOPRSTUW", vi: "ĂÂÊÔƠƯĐNHCTMGQ" };
 
-export function Home({ lang, onPick, onRules }: { lang: Lang; onPick: (m: "bot" | "online") => void; onRules: () => void }) {
+export function Home({ lang, wordLang, onPick, onRules }: { lang: Lang; wordLang: Lang; onPick: (m: "bot" | "online" | "quick") => void; onRules: () => void }) {
   const t = T[lang];
   const floaters = useMemo(
     () => Array.from({ length: 20 }, (_, i) => ({
@@ -26,7 +26,8 @@ export function Home({ lang, onPick, onRules }: { lang: Lang; onPick: (m: "bot" 
       <p className="tag">{t.tagline}</p>
       <button className="mode m1" onClick={() => onPick("bot")}><b>🤖 {t.modeBot}</b><small>{t.botDesc}</small></button>
       <button className="mode m2" onClick={() => onPick("online")}><b>👥 {t.modeOnline}</b><small>{t.onlineDesc}</small></button>
-      <p className="rule">{t.rule}</p>
+      <button className="mode m3" onClick={() => onPick("quick")}><b>🎲 {t.quick}</b><small>{t.quickDesc}</small></button>
+      <p className="rule">{t.rule(wordLang)}</p>
       <button className="ghost" onClick={onRules}>📖 {t.rulesBtn}</button>
     </section>
   );

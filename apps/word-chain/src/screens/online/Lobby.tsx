@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CodeBoxes } from "../../components/CodeBoxes";
 import { PlayerSlots } from "../../components/PlayerSlots";
-import { COUNTDOWN_SECONDS, LANG_LABEL, type Lang } from "../../game/rules";
+import { LANG_LABEL, type Lang } from "../../game/rules";
 import { useFlash } from "../../hooks/useFlash";
 import { T } from "../../i18n";
 import type { Room } from "../../online/rooms";
@@ -31,20 +31,30 @@ export function Lobby({ lang, room, me, code, onLeave }: Common & { code: string
         <button onClick={share}>{flash === "link" ? t.copiedLink : t.share}</button>
       </div>
       <p className="rule">{t.wordLang}: <b>{LANG_LABEL[room.lang]}</b></p>
+      {room.rule.minLen > 0 && <p className="rule">{t.lenHintLater(room.rule.fromFloor, room.rule.minLen)}</p>}
       <PlayerSlots lang={lang} room={room} me={me} />
       <button className="ghost" onClick={onLeave}>{t.leave}</button>
     </section>
   );
 }
 
-/** Đủ 2 người: đếm ngược 5 → 1, hết giờ thì ván tự bắt đầu. */
+/** Đủ 2 người: đếm ngược 5 → 1 kiểu vào bàn (VS, vòng sạc mỗi giây, số phóng to, sóng lan), xong thì GO! và ván tự bắt đầu. */
 export function Countdown({ lang, room, me, count, onLeave, extra }: Common & { count: number; extra?: ReactNode }) {
   const t = T[lang];
+  const go = count <= 0;
   return (
     <section className="lobby">
-      <PlayerSlots lang={lang} room={room} me={me} />
+      <PlayerSlots lang={lang} room={room} me={me} vs />
+      {room.rule.minLen > 0 && <p className="rule">{t.lenHintLater(room.rule.fromFloor, room.rule.minLen)}</p>}
       <p className="rule">{t.startingIn}</p>
-      <div className="countdown" key={count} role="timer" aria-live="polite">{Math.min(Math.max(count, 1), COUNTDOWN_SECONDS)}</div>
+      <div className="cd-stage" role="timer" aria-live="assertive">
+        <svg className="cd-ring" viewBox="0 0 100 100" aria-hidden>
+          <circle className="track" cx="50" cy="50" r="46" />
+          {!go && <circle key={count} className="bar" cx="50" cy="50" r="46" />}
+        </svg>
+        {!go && <i className="cd-wave" key={`wave${count}`} aria-hidden />}
+        <div className={`cd-num ${go ? "go" : ""}`} key={go ? "go" : count}>{go ? t.go : count}</div>
+      </div>
       <div className="row">{extra}<button className="ghost" onClick={onLeave}>{t.leave}</button></div>
     </section>
   );

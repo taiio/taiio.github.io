@@ -1,6 +1,6 @@
 import { onValue, ref as dbRef, runTransaction, type Unsubscribe } from "firebase/database";
 import { auth, db, dbPath } from "./firebase";
-import type { Lang } from "../game/rules";
+import { NO_RULE, type Lang, type RoomRule } from "../game/rules";
 
 // Dạng dữ liệu dùng trong UI
 export type Room = {
@@ -12,11 +12,12 @@ export type Room = {
   status: "lobby" | "countdown" | "playing" | "over" | "closed";
   winner: 0 | 1 | null;
   round: number; // số ván đã chơi; người đi trước luân phiên theo ván
+  rule: RoomRule; // luật độ dài từ theo tầng
 };
 
 // Dạng lưu trong Realtime Database (phẳng để viết rules cho dễ; mảng rỗng và null không được lưu)
 type RoomDB = {
-  lang: Lang; host: string; guest: string; hostName: string; guestName: string;
+  lang: Lang; host: string; guest: string; hostName: string; guestName: string; fromFloor?: number; minLen?: number;
   words?: string[]; turn: 0 | 1; status: Room["status"]; winner: number; round: number;
 };
 
@@ -29,6 +30,7 @@ const toRoom = (r: RoomDB): Room => ({
   status: r.status,
   winner: r.winner >= 0 ? (r.winner as 0 | 1) : null,
   round: r.round,
+  rule: { fromFloor: r.fromFloor ?? NO_RULE.fromFloor, minLen: r.minLen ?? 0 },
 });
 
 const d = () => {
@@ -53,13 +55,13 @@ async function tx(code: string, fn: (r: RoomDB) => RoomDB | undefined): Promise<
   if (!applied) throw new Error("stale");
 }
 
-export async function createRoom(lang: Lang, name: string): Promise<string> {
+export async function createRoom(lang: Lang, name: string, rule: RoomRule = NO_RULE): Promise<string> {
   const me = getPlayerId();
   if (!me) throw Object.assign(new Error("not signed in"), { code: "unauthenticated" });
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
   for (let i = 0; i < 5; i++) {
     const code = Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join("");
-    const room: RoomDB = { lang, host: me, guest: "", hostName: name, guestName: "", turn: 0, status: "lobby", winner: -1, round: 0 };
+    const room: RoomDB = { lang, host: me, guest: "", hostName: name, guestName: "", fromFloor: rule.fromFloor, minLen: rule.minLen, turn: 0, status: "lobby", winner: -1, round: 0 };
     // Chỉ tạo khi mã chưa tồn tại; trùng mã thì thử mã khác
     const res = await runTransaction(ref(code), (cur: RoomDB | null) => (cur === null ? room : undefined));
     if (res.committed) return code;

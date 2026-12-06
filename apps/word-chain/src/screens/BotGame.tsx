@@ -9,10 +9,16 @@ import { T } from "../i18n";
 import { sfx } from "../lib/sound";
 
 type Phase = "setup" | "play" | "over";
-type Props = { lang: Lang; onLang: (l: Lang) => void; active: boolean; onExit: () => void };
+type Props = {
+  lang: Lang; // ngôn ngữ giao diện
+  wordLang: Lang; // ngôn ngữ nối chữ
+  onWordLang: (l: Lang) => void;
+  active: boolean;
+  onExit: () => void;
+};
 
 /** Chế độ đấu với máy. `active` = false (đang mở tab Cách chơi) thì đồng hồ tạm dừng. */
-export function BotGame({ lang, onLang, active, onExit }: Props) {
+export function BotGame({ lang, wordLang, onWordLang, active, onExit }: Props) {
   const t = T[lang];
   const [phase, setPhase] = useState<Phase>("setup");
   const [chain, setChain] = useState<Entry[]>([]);
@@ -42,8 +48,8 @@ export function BotGame({ lang, onLang, active, onExit }: Props) {
   useEffect(() => { if (active && phase === "play" && !busy && left > 0 && left <= 5) sfx.tick(left <= 3); }, [left]);
 
   const start = async () => {
-    try { await loadWords(lang); } catch { return fail(t.loadFail); }
-    setChain([{ by: "seed", word: pick(lang, new Set())! }]);
+    try { await loadWords(wordLang); } catch { return fail(t.loadFail); }
+    setChain([{ by: "seed", word: pick(wordLang, new Set())! }]);
     setScore(0);
     setLeft(TURN_SECONDS);
     setMsg("");
@@ -57,13 +63,13 @@ export function BotGame({ lang, onLang, active, onExit }: Props) {
     const w = norm(input);
     if (busy || !w) return;
     const prev = chain[chain.length - 1].word;
-    if (!validShape(lang, w)) return fail(t.badShape);
-    if (first(lang, w) !== last(lang, prev)) return fail(t.badChain(last(lang, prev)));
+    if (!validShape(wordLang, w)) return fail(t.badShape(wordLang));
+    if (first(wordLang, w) !== last(wordLang, prev)) return fail(t.badChain(last(wordLang, prev)));
     if (used.has(w)) return fail(t.used);
 
     setBusy(true);
     setMsg(t.checking);
-    if (!(await exists(lang, w))) {
+    if (!(await exists(wordLang, w))) {
       setBusy(false);
       return fail(t.notFound);
     }
@@ -76,7 +82,7 @@ export function BotGame({ lang, onLang, active, onExit }: Props) {
     setMsg("");
     await new Promise((r) => setTimeout(r, 450));
 
-    const reply = pick(lang, new Set(next.map((c) => c.word)), last(lang, w));
+    const reply = pick(wordLang, new Set(next.map((c) => c.word)), last(wordLang, w));
     setBotTurn(false);
     setBusy(false);
     if (!reply) return finish(true);
@@ -88,8 +94,8 @@ export function BotGame({ lang, onLang, active, onExit }: Props) {
   if (phase === "setup")
     return (
       <section className="hero">
-        <p className="rule">{t.rule}</p>
-        <LangPicker lang={lang} onChange={onLang} />
+        <p className="rule">{t.rule(wordLang)}</p>
+        <LangPicker lang={lang} value={wordLang} onChange={onWordLang} />
         <button className="primary big" onClick={start}>{t.start}</button>
         <p className="msg" role="status">{msg}</p>
       </section>
@@ -97,7 +103,7 @@ export function BotGame({ lang, onLang, active, onExit }: Props) {
 
   return (
     <>
-      <Board lang={lang} chain={chain} left={left} msg={msg} input={input} setInput={setInput} onSubmit={submit}
+      <Board lang={lang} wordLang={wordLang} chain={chain} left={left} msg={msg} input={input} setInput={setInput} onSubmit={submit}
         chips={[{ label: t.score, value: score, side: "me" }]}
         turn={phase === "play" ? (botTurn ? "them" : "me") : null}
         turnLabel={botTurn ? t.botThinking : t.yourTurn}

@@ -18,3 +18,16 @@ export const validShape = (l: Lang, w: string) =>
 
 /** Điểm một từ: 10 + 1 điểm mỗi chữ cái. Tự tính từ danh sách từ nên không phải lưu điểm ở đâu cả. */
 export const wordPoints = (w: string) => 10 + w.replace(/\s/g, "").length;
+
+/** Tầng của từ ở vị trí `index` trong chuỗi (0 là từ khởi đầu; cứ WORDS_PER_LEVEL từ là một tầng mới). */
+export const floorOf = (index: number) => levelOf(index) + 1;
+
+export const letterCount = (w: string) => w.replace(/\s/g, "").length;
+
+/** Luật phòng: từ tầng `fromFloor` trở đi, từ phải có ít nhất `minLen` chữ cái (minLen = 0: không giới hạn). */
+export type RoomRule = { fromFloor: number; minLen: number };
+export const NO_RULE: RoomRule = { fromFloor: 3, minLen: 0 };
+
+/** Độ dài tối thiểu mà từ ở vị trí `index` phải đạt (0 nếu chưa bị giới hạn). */
+export const minLenAt = (rule: RoomRule, index: number) =>
+  rule.minLen > 0 && floorOf(index) >= rule.fromFloor ? rule.minLen : 0;

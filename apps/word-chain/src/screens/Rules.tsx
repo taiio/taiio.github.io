@@ -19,12 +19,14 @@ const CONTENT: Record<Lang, { demo: string[]; sections: Section[] }> = {
         ],
       },
       { h: "⏱️ Thời gian và điểm", items: ["Mỗi lượt có 20 giây, hết giờ là thua.", "Mỗi từ đúng được 10 điểm cộng 1 điểm cho mỗi chữ cái, nên từ càng dài điểm càng cao."] },
-      { h: "🪜 Tầng", items: ["Cứ 5 từ là lên một tầng. Mỗi tầng màu giấy và bút dạ đổi sang màu RGB mới, đậm hơn tầng trước, âm thanh cũng cao dần lên. Có hiệu ứng ăn mừng và một vạch phân tầng trên chuỗi từ."] },
+      { h: "🪜 Tầng", items: ["Cứ 5 từ là lên một tầng. Mỗi tầng màu giấy và bút dạ đổi sang màu RGB mới, đậm hơn tầng trước, âm thanh cũng cao dần lên. Có hiệu ứng ăn mừng và một vạch phân tầng trên chuỗi từ.", "Vòng tròn quanh số tầng cho biết còn bao nhiêu từ nữa là lên tầng, thanh thời gian cũng đổi dải màu theo từng tầng."] },
       { h: "🤖 Đấu với máy", items: ["Chọn ngôn ngữ rồi bấm Bắt đầu. Máy ra từ đầu tiên, bạn thắng khi máy không còn từ nào để nối."] },
       {
         h: "👥 Chơi 2 người online",
         items: [
           "Chủ phòng nhập tên, chọn ngôn ngữ nối chữ, bấm Tạo phòng rồi gửi mã 4 chữ cái hoặc link cho bạn bè.",
+          "Chủ phòng có thể đặt luật độ dài trong mục ⚙️ Luật phòng: từ tầng N trở đi, mọi từ phải dài ít nhất M chữ cái.",
+          "Không có bạn bè? Bấm 🎲 Chơi ngẫu nhiên ngay ở trang chủ để được ghép với người đang chờ cùng ngôn ngữ. Chờ lâu thì có thể chuyển sang chơi với máy.",
           "Bạn bè nhập mã (hoặc mở link) để vào phòng. Khi đủ 2 người, ván tự động bắt đầu sau 5 giây đếm ngược.",
           "Ô sáng màu vàng và dòng \"Lượt của bạn\" cho biết đến lượt bạn. Màu xanh nhạt là lượt đối thủ.",
           "Bấm nút 💬 để chat trực tiếp với đối thủ (kết nối thẳng giữa hai trình duyệt).",
@@ -48,12 +50,14 @@ const CONTENT: Record<Lang, { demo: string[]; sections: Section[] }> = {
         ],
       },
       { h: "⏱️ Time and score", items: ["You get 20 seconds per turn. When time runs out, you lose.", "Each valid word scores 10 points plus 1 point per letter, so longer words score more."] },
-      { h: "🪜 Floors", items: ["Every 5 words you climb a floor. Each floor shifts the paper and highlighter to a new, deeper RGB colour and the sounds get higher. There is a little celebration and a divider in the chain."] },
+      { h: "🪜 Floors", items: ["Every 5 words you climb a floor. Each floor shifts the paper and highlighter to a new, deeper RGB colour and the sounds get higher. There is a little celebration and a divider in the chain.", "The ring around the floor number shows how many words are left to the next floor, and the timer bar changes its gradient with every floor."] },
       { h: "🤖 Vs Computer", items: ["Pick a language and tap Start. The computer plays the first word. You win when it has no word left to chain."] },
       {
         h: "👥 2 players online",
         items: [
           "The host enters a name, picks the word language, taps Create room, then shares the 4-letter code or link.",
+          "The host can set a length rule under ⚙️ Room rules: from floor N on, every word needs at least M letters.",
+          "No friends around? Tap 🎲 Quick match on the home screen to be paired with someone waiting in the same language. If it takes long you can switch to the computer.",
           "Your friend enters the code (or opens the link) to join. Once 2 players are in, a 5-second countdown starts the game automatically.",
           "A yellow highlight and the “Your turn” banner mean it is your move. Light blue means it is your opponent’s turn.",
           "Tap 💬 to chat directly with your opponent (browser to browser).",

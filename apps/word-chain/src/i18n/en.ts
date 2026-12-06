@@ -1,8 +1,10 @@
+import type { Lang } from "../game/rules";
+
 export const en = {
   // home
   title: "Word Chain",
   tagline: "Chain words. Beat the clock.",
-  rule: "Start your word with the last letter of the previous word.",
+  rule: (w: Lang): string => (w === "vi" ? "Start your word with the last syllable of the previous word." : "Start your word with the last letter of the previous word."),
   modeBot: "vs Computer",
   botDesc: "Solo run against the computer",
   modeOnline: "2 players online",
@@ -21,11 +23,11 @@ export const en = {
   startWith: "Starts with",
   seed: "Starting word",
   floor: (n: number) => `Floor ${n}`,
-  levelUp: (n: number) => `Floor ${n}!`,
+  floorLabel: "FLOOR",
   yourTurn: "Your turn",
   turnOf: (name: string) => `${name}’s turn`,
   botThinking: "Computer is thinking…",
-  badShape: "Use letters only, at least 2 letters.",
+  badShape: (w: Lang): string => (w === "vi" ? "Use letters only; Vietnamese words need at least 2 syllables." : "Use lowercase letters a–z only, at least 2 letters."),
   badChain: (k: string) => `Your word must start with “${k}”.`,
   used: "That word was already used.",
   checking: "Checking dictionary…",
@@ -64,6 +66,23 @@ export const en = {
   netFail: "Connection problem. Please try again.",
   errPerm: "Realtime Database rejected the request. Publish database.rules.json and enable Anonymous sign-in.",
   errOffline: "Cannot reach Realtime Database. Check VITE_FIREBASE_DATABASE_URL, your connection, and ad-blockers blocking firebasedatabase.app.",
+  // room rules
+  roomRules: "Room rules",
+  ruleFloor: "From floor",
+  ruleMinLen: "Words must have at least",
+  ruleLetters: "letters",
+  ruleNone: "No limit",
+  tooShort: (n: number) => `Too short: words here need at least ${n} letters.`,
+  lenHintNow: (n: number) => `📏 ≥ ${n} letters`,
+  lenHintLater: (floor: number, n: number) => `📏 from floor ${floor}: ≥ ${n} letters`,
+  // quick match
+  quick: "Quick match",
+  quickDesc: "Get paired with a random player",
+  go: "GO!",
+  searching: "Looking for an opponent…",
+  waited: (n: number) => `waited ${n}s`,
+  cancelSearch: "Cancel",
+  playBotInstead: "Play the computer instead",
   // chat
   chat: "Chat",
   chatOnline: "Connected directly",

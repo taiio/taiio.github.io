@@ -9,5 +9,6 @@
 .mode small { font-family: var(--ui); font-size: .9rem; color: var(--muted); }
 .m1 { background: var(--hl-blue); }
 .m2 { background: var(--hl); }
+.m3 { background: #FFD1D1; }
 .mode:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); background: inherit; }
 .mode:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 var(--ink); }

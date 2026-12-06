@@ -1,4 +1,5 @@
 import { onChildAdded, onValue, push, ref, remove, set, type Unsubscribe } from "firebase/database";
+import { cleanChat } from "./chatText";
 import { db, dbPath } from "./firebase";
 
 // Chat P2P bằng WebRTC data channel. Firebase chỉ chuyển "tín hiệu" (offer / answer / ICE) để hai trình duyệt tìm thấy nhau;
@@ -20,8 +21,6 @@ const ICE: RTCConfiguration = {
   ],
 };
 
-export const MAX_CHAT = 200;
-
 export type ChatLink = { send: (text: string) => boolean; close: () => void };
 type Handlers = { onMessage: (text: string) => void; onState: (connected: boolean) => void; onError: (e: unknown) => void };
 
@@ -40,7 +39,10 @@ function makePeer(code: string, sid: string, outbox: "host_ice" | "guest_ice", h
     channel = c;
     c.onopen = () => h.onState(true);
     c.onclose = () => h.onState(false);
-    c.onmessage = (e) => h.onMessage(String(e.data).slice(0, MAX_CHAT));
+    c.onmessage = (e) => {
+      const text = cleanChat(String(e.data)); // tin nhắn từ đối phương cũng phải qua làm sạch
+      if (text) h.onMessage(text);
+    };
     if (c.readyState === "open") h.onState(true); // phía nhận: channel có thể đã mở khi sự kiện datachannel được bắn
   };
   pc.onicecandidate = (e) => {
