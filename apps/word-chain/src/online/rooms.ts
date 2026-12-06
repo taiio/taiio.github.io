@@ -69,7 +69,7 @@ export async function createRoom(lang: Lang, name: string, rule: RoomRule = NO_R
   throw new Error("no free code");
 }
 
-export async function joinRoom(code: string, name: string) {
+export async function joinRoom(code: string, name: string): Promise<"missing" | "full" | Lang> {
   let out: "missing" | "full" | Lang = "missing";
   await runTransaction(ref(code), (cur: RoomDB | null) => {
     out = "missing";
