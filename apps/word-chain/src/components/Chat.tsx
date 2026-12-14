@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Lang } from "../game/rules";
 import type { ChatMsg } from "../hooks/useChat";
 import { MAX_CHAT } from "../online/chatText";
+
+const EMOJI = ["😀", "👍", "😮", "😅", "🔥", "🎉"];
 import { T } from "../i18n";
 
 export function ChatToggle({ lang, unread, onClick }: { lang: Lang; unread: number; onClick: () => void }) {
@@ -35,9 +37,12 @@ export function ChatSheet({ lang, messages, connected, error, onSend, onClose }:
         </div>
         <ul className="chat-list">
           {messages.length === 0 && <li className="chat-empty">{connected ? t.chatEmpty : error ? t.chatError(error) : t.chatHint}</li>}
-          {messages.map((m) => <li key={m.id} className={`bubble ${m.mine ? "mine" : "theirs"}`}>{m.text}</li>)}
+          {messages.map((m) => <li key={m.id} className={`bubble ${m.mine ? "mine" : "theirs"}`}>{!m.mine && m.nick && <small>{m.nick}</small>}{m.text}</li>)}
           <li ref={end} aria-hidden />
         </ul>
+        <div className="emo" role="group">
+          {EMOJI.map((e) => <button key={e} type="button" className="ghost" aria-label={e} disabled={!connected} onClick={() => setText((v) => (v + e).slice(0, MAX_CHAT))}>{e}</button>)}
+        </div>
         <form className="chat-form" onSubmit={submit}>
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t.chatPlaceholder} maxLength={MAX_CHAT} disabled={!connected} />
           <button className="primary" disabled={!connected || !text.trim()}>{t.send}</button>

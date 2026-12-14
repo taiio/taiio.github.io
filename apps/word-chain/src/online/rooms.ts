@@ -69,8 +69,12 @@ export async function createRoom(lang: Lang, name: string, rule: RoomRule = NO_R
   throw new Error("no free code");
 }
 
-export async function joinRoom(code: string, name: string): Promise<"missing" | "full" | Lang> {
-  let out: "missing" | "full" | Lang = "missing";
+/** Kết quả vào phòng: ngôn ngữ của phòng nếu vào được (hoặc vào lại), "full" nếu đã đủ người/đã bắt đầu, "missing" nếu không có phòng. */
+export type JoinOutcome = "missing" | "full" | Lang;
+
+export async function joinRoom(code: string, name: string): Promise<JoinOutcome> {
+  // `as` vì out chỉ được gán trong callback của transaction: không có nó TypeScript cho rằng out luôn là "missing"
+  let out = "missing" as JoinOutcome;
   await runTransaction(ref(code), (cur: RoomDB | null) => {
     out = "missing";
     if (cur === null) return cur;

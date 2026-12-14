@@ -8,10 +8,36 @@
           ".validate": "newData.hasChildren(['lang', 'host', 'guest', 'status', 'turn', 'round'])"
         }
       },
-      "signals": {
+      "queue": {
+        "$lang": {
+          ".read": "auth != null",
+          ".write": "auth != null",
+          ".validate": "$lang === 'vi' || $lang === 'en'",
+          "$uid": {
+            ".validate": "newData.hasChildren(['code', 'at']) && newData.child('code').isString() && newData.child('code').val().length === 4 && newData.child('at').isNumber()",
+            "code": {},
+            "at": {},
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "chats": {
         "$code": {
-          ".read": "auth != null && (root.child('wordchain/rooms/' + $code + '/host').val() === auth.uid || root.child('wordchain/rooms/' + $code + '/guest').val() === auth.uid)",
-          ".write": "auth != null && (root.child('wordchain/rooms/' + $code + '/host').val() === auth.uid || root.child('wordchain/rooms/' + $code + '/guest').val() === auth.uid)"
+          ".read": "auth != null && (root.child('wordchain/rooms/'+$code+'/host').val() === auth.uid || root.child('wordchain/rooms/'+$code+'/guest').val() === auth.uid)",
+          ".write": "auth != null && !newData.exists() && root.child('wordchain/rooms/'+$code+'/host').val() === auth.uid",
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.exists() && (root.child('wordchain/rooms/'+$code+'/host').val() === auth.uid || root.child('wordchain/rooms/'+$code+'/guest').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['uid', 'nick', 'text', 't']) && newData.child('uid').val() === auth.uid && newData.child('nick').isString() && newData.child('nick').val().length <= 20 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 200 && newData.child('t').isNumber()",
+            "uid": {},
+            "nick": {},
+            "text": {},
+            "t": {},
+            "$other": {
+              ".validate": false
+            }
+          }
         }
       }
     }

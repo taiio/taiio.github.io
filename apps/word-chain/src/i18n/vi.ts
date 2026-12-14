@@ -22,9 +22,6 @@ export const vi: Messages = {
   score: "Điểm",
   startWith: "Bắt đầu bằng",
   seed: "Từ khởi đầu",
-  byYou: "Bạn vừa nối",
-  playedBy: (name) => `${name} vừa nối`,
-  loadingWords: "Đang tải từ điển…",
   floor: (n) => `Tầng ${n}`,
   floorLabel: "TẦNG",
   yourTurn: "Lượt của bạn",
@@ -88,10 +85,10 @@ export const vi: Messages = {
   playBotInstead: "Chơi với máy",
   // chat
   chat: "Chat",
-  chatOnline: "Đã nối trực tiếp",
+  chatOnline: "Đã kết nối",
   chatConnecting: "Đang kết nối…",
-  chatHint: "Tin nhắn đi thẳng giữa hai trình duyệt. Nếu mãi không kết nối được, mạng của bạn có thể đang chặn kết nối trực tiếp.",
+  chatHint: "Tin nhắn của phòng này sẽ hiện ở đây cho cả hai người.",
   chatPlaceholder: "Nhắn gì đó…",
   chatEmpty: "Chưa có tin nhắn. Chào đối thủ đi!",
-  chatError: (code) => `Không trao đổi được tín hiệu chat (${code}). Hãy kiểm tra rules của wordchain/signals trong database.`,
+  chatError: (code) => `Không gửi/nhận được tin nhắn (${code}). Hãy kiểm tra rules của wordchain/chats trong database.`,
 };

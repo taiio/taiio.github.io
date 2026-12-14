@@ -1,62 +1,54 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { openChat, type ChatLink } from "../online/chat";
-import { cleanChat } from "../online/chatText";
+import { onValue, ref } from "firebase/database";
+import { db } from "../online/firebase";
+import { sendChat, watchChat, type ChatLine } from "../online/chat";
 import { sfx } from "../lib/sound";
 
-export type ChatMsg = { id: number; mine: boolean; text: string };
+export type ChatMsg = { id: string; mine: boolean; nick: string; text: string };
 
-const KEEP = 100; // chỉ giữ tin nhắn gần nhất
-
-/** Chat P2P giữa hai người trong phòng. `peer` là uid của người còn lại (rỗng nếu chưa có ai). */
-export function useChat(code: string, role: 0 | 1 | -1, peer: string) {
-  const [messages, setMessages] = useState<ChatMsg[]>([]);
+/** Chat của phòng (qua Realtime Database, như number-rush). Chưa nghe gì nếu thiếu `code`/`uid` hoặc `active` = false. */
+export function useChat(code: string, uid: string, nick: string, active: boolean) {
+  const [lines, setLines] = useState<ChatLine[]>([]);
   const [connected, setConnected] = useState(false);
-  const [unread, setUnread] = useState(0);
   const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0); // khách tự bắt tay lại nếu 12 giây vẫn chưa nối được
-  const link = useRef<ChatLink | null>(null);
+  const [seen, setSeen] = useState("");        // id tin cuối đã xem: tin của người khác sau id này là "chưa đọc"
   const panelOpen = useRef(false);
-  const seq = useRef(0);
+  const lastId = useRef<string | null>(null);  // null = chưa nhận lần đầu (lịch sử phòng không kêu "ting")
 
   useEffect(() => {
-    if (!code || role < 0 || !peer) return;
-    let alive = true;
-    setError("");
-    if (attempt === 0) { setMessages([]); setUnread(0); }
-    link.current = openChat(code, role as 0 | 1, {
-      onState: (c) => { if (alive) { setConnected(c); if (c) setError(""); } },
-      onError: (e) => { if (alive) setError(String((e as { code?: string })?.code ?? e)); },
-      onMessage: (text) => {
-        if (!alive) return;
-        setMessages((m) => [...m.slice(-(KEEP - 1)), { id: ++seq.current, mine: false, text }]);
-        if (!panelOpen.current) { setUnread((n) => n + 1); sfx.chat(); }
+    if (!db) return;
+    return onValue(ref(db, ".info/connected"), (s) => setConnected(!!s.val()));
+  }, []);
+
+  useEffect(() => {
+    setLines([]); setError(""); setSeen(""); lastId.current = null;
+    if (!code || !uid || !active) return;
+    return watchChat(
+      code,
+      (next) => {
+        setLines(next);
+        const tail = next.at(-1);
+        if (lastId.current === null && tail) setSeen(tail.id);   // lần nhận đầu tiên là lịch sử của phòng: coi như đã đọc
+        if (lastId.current !== null && tail && tail.id !== lastId.current && tail.uid !== uid && !panelOpen.current) sfx.chat();
+        lastId.current = tail?.id ?? "";
+        if (panelOpen.current && tail) setSeen(tail.id);
       },
-    });
-    return () => {
-      alive = false;
-      link.current?.close();
-      link.current = null;
-      setConnected(false);
-    };
-  }, [code, role, peer, attempt]);
+      (e) => setError(String((e as { code?: string })?.code ?? e)),
+    );
+  }, [code, uid, active]);
 
-  useEffect(() => { setAttempt(0); }, [code, peer]);
-  useEffect(() => {
-    if (role !== 1 || !peer || connected || attempt >= 3) return;
-    const id = setTimeout(() => setAttempt((a) => a + 1), 12000);
-    return () => clearTimeout(id);
-  }, [role, peer, connected, attempt]);
+  const messages: ChatMsg[] = lines.map((l) => ({ id: l.id, mine: l.uid === uid, nick: l.nick, text: l.text }));
+  const unread = lines.filter((l) => l.id > seen && l.uid !== uid).length;
 
   const send = useCallback((raw: string) => {
-    const text = cleanChat(raw);
-    if (!text || !link.current?.send(text)) return false;
-    setMessages((m) => [...m.slice(-(KEEP - 1)), { id: ++seq.current, mine: true, text }]);
+    if (!code || !uid || !raw.trim()) return false;
+    sendChat(code, uid, nick, raw).catch((e) => setError(String((e as { code?: string })?.code ?? e)));
     return true;
-  }, []);
+  }, [code, uid, nick]);
 
   const setPanelOpen = useCallback((open: boolean) => {
     panelOpen.current = open;
-    if (open) setUnread(0);
+    if (open) setSeen(lastId.current ?? "");
   }, []);
 
   return { messages, connected, error, unread, send, setPanelOpen };

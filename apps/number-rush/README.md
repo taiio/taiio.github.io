@@ -62,7 +62,7 @@ Firebase -> Authentication -> Settings -> Authorized domains -> add `<user>.gith
 - **Round scores are never stored**, they are counted from accepted picks. Only the series (`series/<seat>`, `rounds`) is stored, +1 at a time and only inside the rematch write. Spectators have no seat, so they cannot pick.
 - **Same board everywhere**: positions come from `layout(seed, config)` as percentages of the board. Grid size is derived from the highest number, and the board has a small empty margin so tilted numbers and marks on the outer rows are never clipped.
 - **6 vs 9**: numbers tilt at most 65 degrees and numbers containing 6 or 9 get a small underline.
-- **Sound** (`lib/sound.ts`): synthesised with Web Audio (pen scribble, wrong tap, countdown tick, start, win/lose/draw, chat). Speaker button mutes it.
+- **Sound** (`lib/sound.ts`): synthesised with Web Audio (pen swish, wrong tap, countdown tick, start, win/lose/draw, chat), tuned warm and soft: mellow marimba-like notes in the low-middle register, a low-pass over everything so nothing is sharp, and a gentle compressor (`WARMTH_HZ`, `LOUDNESS` at the top of `lib/sound.ts`). Speaker button mutes it.
 - **TypeScript strict**, typed translation keys (a missing vi/en key is a compile error).
 
 ## Tests

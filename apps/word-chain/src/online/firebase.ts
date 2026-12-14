@@ -2,7 +2,7 @@ import { initializeApp } from "firebase/app";
 import { getAuth, signInAnonymously } from "firebase/auth";
 import { getDatabase } from "firebase/database";
 
-// Firebase chỉ dùng làm nơi để hai người biết phòng của nhau (xem online.ts). Không lưu điểm hay dữ liệu người dùng.
+// Firebase lưu phòng, hàng chờ ghép cặp và tin nhắn chat của phòng. Không lưu điểm hay dữ liệu cá nhân.
 const env = import.meta.env;
 const app = env.VITE_FIREBASE_DATABASE_URL
   ? initializeApp({
@@ -14,7 +14,7 @@ const app = env.VITE_FIREBASE_DATABASE_URL
     })
   : null;
 
-// Cùng một Realtime Database còn chứa /rooms của number-rush nên mọi dữ liệu của game này nằm dưới "wordchain/"
+// Mọi dữ liệu của game nằm dưới "wordchain/" (rooms, queue, chats) trong project Firebase riêng của game này
 export const dbPath = (p: string) => `wordchain/${p}`;
 
 export const db = app ? getDatabase(app) : null;

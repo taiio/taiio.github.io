@@ -3,7 +3,7 @@ import { Board } from "../../components/Board";
 import { ChatSheet, ChatToggle } from "../../components/Chat";
 import { Result } from "../../components/Result";
 import type { Entry } from "../../components/Tile";
-import { hasWord, loadWords, pick } from "../../game/dictionary";
+import { exists, loadWords, pick } from "../../game/dictionary";
 import { COUNTDOWN_SECONDS, first, last, letterCount, minLenAt, norm, NO_RULE, TURN_SECONDS, validShape, wordPoints, type Lang, type RoomRule } from "../../game/rules";
 import { useAuth } from "../../hooks/useAuth";
 import { useChat } from "../../hooks/useChat";
@@ -11,7 +11,7 @@ import { useElapsed } from "../../hooks/useElapsed";
 import { useRoomSounds } from "../../hooks/useRoomSounds";
 import { T } from "../../i18n";
 import { sfx } from "../../lib/sound";
-import { clearSignals } from "../../online/chat";
+import { clearChat } from "../../online/chat";
 import { firebaseEnabled } from "../../online/firebase";
 import { cancelSearch, findMatch } from "../../online/matchmaking";
 import { beginCountdown, claimTimeout, createRoom, getPlayerId, joinRoom, leaveRoom, playMove, startGame, watchRoom, type Room } from "../../online/rooms";
@@ -43,7 +43,7 @@ export function OnlineScreen({ lang, wordLang, onWordLang, quick: quickIntent, i
   const elapsed = useElapsed(room ? `${room.status}-${room.round}-${room.words.length}` : "");
   const left = TURN_SECONDS - elapsed;
   const count = COUNTDOWN_SECONDS - elapsed;
-  const chat = useChat(code, me, room?.players[1] ?? "");
+  const chat = useChat(code, getPlayerId(), name.trim().slice(0, 20) || t.guestName, me >= 0);
   useRoomSounds(room, me, elapsed);
 
   const fail = (m: string) => { sfx.error(); setMsg(m); };
@@ -57,7 +57,7 @@ export function OnlineScreen({ lang, wordLang, onWordLang, quick: quickIntent, i
     setCode(c);
   };
   const leave = async () => {
-    if (me === 0) clearSignals(code);
+    if (me === 0) clearChat(code);
     await leaveRoom(code).catch(() => {});
     reset();
   };
@@ -138,8 +138,8 @@ export function OnlineScreen({ lang, wordLang, onWordLang, quick: quickIntent, i
     const need = minLenAt(room.rule, room.words.length); // luật phòng: từ tầng N trở đi từ phải đủ dài
     if (letterCount(w) < need) return fail(t.tooShort(need));
     setBusy(true);
-    await loadWords(l).catch(() => {}); // khách có thể chưa kịp tải xong từ điển
-    if (!hasWord(l, w)) {
+    setMsg(t.checking);
+    if (!(await exists(l, w))) {
       setBusy(false);
       return fail(t.notFound);
     }

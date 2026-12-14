@@ -22,9 +22,6 @@ export const en = {
   score: "Score",
   startWith: "Starts with",
   seed: "Starting word",
-  byYou: "You played",
-  playedBy: (name: string) => `${name} played`,
-  loadingWords: "Loading dictionary…",
   floor: (n: number) => `Floor ${n}`,
   floorLabel: "FLOOR",
   yourTurn: "Your turn",
@@ -88,12 +85,12 @@ export const en = {
   playBotInstead: "Play the computer instead",
   // chat
   chat: "Chat",
-  chatOnline: "Connected directly",
+  chatOnline: "Connected",
   chatConnecting: "Connecting…",
-  chatHint: "Messages go straight between your browsers. If it stays offline, your network may block direct connections.",
+  chatHint: "Messages of this room appear here for both players.",
   chatPlaceholder: "Say something…",
   chatEmpty: "No messages yet. Say hi!",
-  chatError: (code: string) => `Chat signalling failed (${code}). Check the database rules for wordchain/signals.`,
+  chatError: (code: string) => `Chat failed (${code}). Check the database rules for wordchain/chats.`,
 };
 
 export type Messages = typeof en;
