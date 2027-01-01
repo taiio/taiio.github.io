@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Bắt Ong</title>
+<style>
+body{margin:0;overflow:hidden;font:14px system-ui,sans-serif;user-select:none}
+#hud,#help{position:fixed;left:8px;top:8px;padding:6px 10px;background:#0008;color:#fff;border-radius:6px}
+#help{top:46px;font-size:12px}
+.bar{position:fixed;bottom:12px;display:flex;gap:6px}
+button{padding:12px;border:0;border-radius:8px;background:#fffc;font:inherit;touch-action:none}
+#over{position:fixed;inset:0;display:grid;place-content:center;gap:12px;background:#000a;color:#fff;text-align:center;font-size:22px}
+#over[hidden]{display:none}
+#sound{position:fixed;right:8px;top:46px;color:#fff;background:#0008;padding:4px 8px;border-radius:6px}
+#help{max-width:60vw}
+#say,#tip{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:12px;pointer-events:none}
+#say{top:28%;background:#fff;color:#111;padding:8px 14px;font-weight:600}
+#say[hidden]{display:none}
+#tip{bottom:120px;color:#fff;text-shadow:0 1px 3px #000}
+.bar{flex-wrap:wrap;max-width:48vw}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:24px;text-shadow:0 0 3px #000;pointer-events:none}
+#cross[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<div id="help">WASD đi · Shift chạy (dễ chọc giận ong) · kéo chuột để nhìn · Space nhảy · F đánh · C trèo · T trêu ong · P đổi góc nhìn · giữ R lấy tổ · 1–5 đổi đồ · cuộn chuột để zoom · Q xông khói · E đồ bảo hộ</div>
+<div class="bar" style="left:8px"><button data-k="KeyA">◀</button><button data-k="KeyW">▲</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
+<div class="bar" style="right:8px"><button id="jump">Nhảy</button><button id="view">Góc nhìn</button><button id="climb">Trèo</button><button id="bough">Cành</button><button id="loot">Lấy tổ</button><button id="taunt">Trêu</button><button id="net">Đánh</button><button id="tool"></button><button id="smoke">Khói</button><button id="suit">Bảo hộ</button></div>
+<label id="sound"><button id="lang" style="padding:4px 8px;margin-right:6px"></button>🔊 <input id="vol" type="range" min="0" max="100" value="80" /></label>
+<div id="say" hidden></div><div id="tip"></div>
+<div id="cross" hidden>+</div>
+<div id="over" hidden><div id="dead"></div><button id="again">Chơi lại</button></div>
+<script type="module" src="/src/bee.ts"></script>
+</body>
+</html>

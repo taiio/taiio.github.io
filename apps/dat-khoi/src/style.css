@@ -1,0 +1,100 @@
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #8cc6ee;
+  color: #fff;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+canvas {
+  display: block;
+}
+/* canvas { display: block } ở trên đè mất thuộc tính hidden */
+[hidden] {
+  display: none !important;
+}
+.p {
+  position: fixed;
+  background: #1d2b24cc;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+button {
+  font: inherit;
+  color: #fff;
+  background: #1d2b24cc;
+  border: 2px solid #ffffff40;
+  border-radius: 6px;
+  min-width: 44px;
+  min-height: 40px;
+  cursor: pointer;
+}
+button.on {
+  border-color: #ffd35a;
+}
+#info {
+  left: 8px;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  max-width: 250px;
+}
+#map {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(92vw, 80vh);
+  border: 3px solid #fff;
+  border-radius: 6px;
+  image-rendering: pixelated;
+  z-index: 5;
+}
+#top {
+  position: fixed;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 60%;
+  right: 8px;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  display: flex;
+  gap: 6px;
+}
+#bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+#x {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-size: 24px;
+  pointer-events: none;
+}
+.pad {
+  position: fixed;
+  display: none;
+  gap: 5px;
+  grid-template-columns: repeat(3, 48px);
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+}
+@media (pointer: coarse) {
+  .pad {
+    display: grid;
+  }
+}

@@ -1,0 +1,1 @@
+Âm thanh trong public/sounds/: CC0 1.0, lấy từ gói npm game-sound-effects@0.2.6 (Kenney, OpenGameArt, Freesound).

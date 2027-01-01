@@ -1,0 +1,8 @@
+{
+  "name": "Đất Khối",
+  "slug": "dat-khoi",
+  "description": "Thế giới khối 3D phong cách vẽ tay: đào, xây, ngày đêm, thời tiết, núi lửa. A hand-painted voxel sandbox in the browser.",
+  "tags": ["Game", "Three.js", "TypeScript", "3D"],
+  "featured": true,
+  "status": "live"
+}
