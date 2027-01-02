@@ -1,6 +1,5 @@
 import type { Resume } from "../data/resume.ts";
 import type { AppRegistryEntry } from "../types/app";
-import { CAT_ART, CAT_INK } from "../data/cat.ts";
 import { banner } from "./ascii.ts";
 
 /**
@@ -9,7 +8,7 @@ import { banner } from "./ascii.ts";
  */
 export type Tone = "dim" | "ok" | "warn" | "accent" | "link" | "cmd";
 /** `fit`: a row of ASCII art. The whole block is `cols` wide and is drawn at most `max` px, smaller on narrow screens so it always fits (every row of a block shares `cols`, so the rows stay aligned). `decode`: shown as scrambled characters that settle into the real text. */
-export interface Part { text: string; tone?: Tone; href?: string; fit?: { max: number; cols: number }; decode?: boolean }
+export interface Part { text: string; tone?: Tone; href?: string; fit?: { max: number; cols: number }; decode?: boolean; center?: boolean; box?: boolean; dog?: boolean }
 export type Line = Part[];
 export type App = Pick<AppRegistryEntry, "slug" | "name" | "description" | "tags" | "path">;
 export interface Context { resume: Resume; apps: App[] }
@@ -23,14 +22,14 @@ const blank: Line = [t("")];
 export const PROMPT = "visitor@portfolio:~$";
 
 /** The commands the page types by itself after booting. */
-export const INTRO = ["whoami", "cat about.txt", "ls -l apps/", "cat contact.txt"];
+export const INTRO = ["cat about.txt", "ls -l apps/", "cat skills.txt", "cat contact.txt"];
 
 const ALIASES: Record<string, string> = { "cat about.txt": "about", "ls -l apps/": "ls", "ls apps/": "ls", "ls -l": "ls", apps: "ls", "cat contact.txt": "contact", links: "contact", "cat skills.txt": "skills", "cat experience.txt": "experience" };
 
 const HELP: [string, string][] = [
   ["whoami", "who am I"], ["about", "a few words about me"], ["skills", "what I work with"], ["experience", "where I have worked"],
   ["education", "where I studied"], ["ls", "list the apps hosted on this site"], ["open <name|number>", "open an app"],
-  ["contact", "email and links"], ["banner", "print the banner again"], ["clear", "clear the screen"],
+  ["contact", "profile links"], ["banner", "print the banner again"], ["clear", "clear the screen"],
 ];
 
 const appUrl = (a: App) => `${a.path}/`;
@@ -52,28 +51,17 @@ export function banners(name: string): Line[] {
   return [...rows.map((r): Line => [{ ...t(r, "accent"), fit: { max: 15, cols } }]), blank];
 }
 
-const INK_TONE: Record<string, Tone | undefined> = { w: "cmd", g: "ok", p: "warn" };
+/** The pixel dog: one line that the page draws as an animation. */
+export const dogLine = (): Line => [{ text: "", dog: true }];
+const centred = (lines: Line[]): Line[] => lines.map((l) => l.map((p) => ({ ...p, center: true })));
 
-/** The rice cat (src/data/cat.ts, made from the photo by tools/image-to-ascii.py) as coloured lines: fur white, nori green, nose amber. */
-export function catLines(): Line[] {
-  const indent = Math.min(...CAT_ART.filter((r) => r.trim()).map((r) => r.length - r.trimStart().length));
-  const rows = CAT_ART.map((r, y) => ({ art: r.slice(indent).trimEnd(), ink: CAT_INK[y].slice(indent) }));
-  const first = rows.findIndex((r) => r.art), last = rows.length - 1 - [...rows].reverse().findIndex((r) => r.art);
-  const used = rows.slice(first, last + 1), cols = Math.max(...used.map((r) => r.art.length));
-  return used.map(({ art, ink }): Line => {
-    const parts: Part[] = [];
-    for (let i = 0; i < art.length; ) {
-      let j = i;
-      while (j < art.length && ink[j] === ink[i]) j++;
-      parts.push({ text: art.slice(i, j), tone: INK_TONE[ink[i]], fit: { max: 13, cols } });
-      i = j;
-    }
-    return parts.length ? parts : [{ text: "", fit: { max: 13, cols } }];
-  });
+/** Top of the page: dog, name, who I am. */
+export function hero(r: Resume): Line[] {
+  return [dogLine(), ...centred(banners(r.name).map((l) => l.map((p) => (p.fit ? { ...p, text: p.text.padEnd(p.fit.cols) } : p)))), ...centred([line(t(r.title, "accent")), line(t(r.summary))]), blank];
 }
 
 /** The secret in the boot log: a real hex dump. Read the right-hand column (or decode the bytes) to find it. */
-export const MESSAGE = "Hi! You found the hidden message. Curious? Try: help, hack, fortune, meow, sudo.  - Tai";
+export const MESSAGE = "Hi! You found the hidden message. Curious? Try: help, hack, fortune, woof, sudo.  - Tai";
 
 /** `xxd`-style dump, 8 bytes per row so it fits a phone. The text column is decoded character by character on screen. */
 export function hexdump(msg: string): Line[] {
@@ -107,10 +95,6 @@ const FORTUNES = [
 
 const CUP = ["      ( (", "       ) )", "    ........", "    |      |]", "    \\      /", "     `----'"];
 
-function scanLines(apps: App[], rand: () => number): Line[] {
-  return apps.map((a) => line(t(appUrl(a).padEnd(16), "link"), t("open  ", "ok"), t(a.name.padEnd(16)), t(`${Math.floor(rand() * 40) + 5}ms`, "dim")));
-}
-
 /** Runs one command line. Unknown input is a normal "command not found", as in a shell. */
 export function run(input: string, ctx: Context, rand: () => number = Math.random): Result {
   const raw = input.trim().replace(/\s+/g, " ");
@@ -123,7 +107,7 @@ export function run(input: string, ctx: Context, rand: () => number = Math.rando
     case "help":
       return { lines: [line(t("Available commands:", "dim")), ...HELP.map(([c, d]) => line(t("  " + c.padEnd(22), "ok"), t(d)))] };
     case "whoami":
-      return { lines: [line(t(r.name, "accent"), t("  -  " + r.title)), line(t(r.location, "dim")), line(t(r.summary))] };
+      return { lines: [line(t(r.name, "accent"), t("  -  " + r.title)), line(t(r.summary))] };
     case "about":
       return { lines: r.about.map((p) => line(t(p))) };
     case "skills":
@@ -133,7 +117,7 @@ export function run(input: string, ctx: Context, rand: () => number = Math.rando
     case "education":
       return { lines: r.education.map((e) => line(t(e.degree, "accent"), t(` @ ${e.school}  `), t(e.period, "dim"))) };
     case "contact":
-      return { lines: [line(t("email   ", "ok"), t(r.email, "link", `mailto:${r.email}`)), ...r.links.map((l) => line(t(l.label.toLowerCase().padEnd(8), "ok"), t(l.href, "link", l.href)))] };
+      return { lines: r.links.map((l) => line(t(l.label.toLowerCase().padEnd(8), "ok"), t(l.href, "link", l.href))) };
     case "ls":
       return { lines: listApps(apps) };
     case "banner":
@@ -159,8 +143,8 @@ export function run(input: string, ctx: Context, rand: () => number = Math.rando
         line(t("[*] social engineering the owner ... he says: "), t('"just ask nicely"')),
         line(t("[+] access: ", "ok"), t("already granted. This site has nothing to hide. Try "), t("contact", "ok"), t(".")),
       ] };
-    case "meow":
-      return { lines: [...catLines(), line(t("meow!", "ok")), blank] };
+    case "woof":
+      return { lines: [dogLine(), line(t("woof woof!", "ok")), blank] };
     case "fortune":
       return { lines: [line(t(FORTUNES[Math.floor(rand() * FORTUNES.length)]))] };
     case "coffee":
@@ -172,21 +156,15 @@ export function run(input: string, ctx: Context, rand: () => number = Math.rando
   }
 }
 
-/** The boot log: a "port scan" of the real apps on this site, then a hex dump that really contains a message. `rand` is injected for tests. */
-export function bootLines(apps: App[], name: string, rand: () => number = Math.random): Line[] {
-  const step = (label: string, status = "OK", tone: Tone = "ok"): Line => line(t("[ "), t(status.padEnd(4), tone), t(" ] " + label));
-  return [
-    line(t("PORTFOLIO-OS 1.0  (tty1)", "accent")),
-    step("initialising kernel"),
+/** The boot log: a hex dump that really contains a message. */
+export function bootLines(name: string): Line[] {
+  const step = (label: string, status = "OK"): Line => line(t("[ "), t(status.padEnd(4), "ok"), t(" ] " + label));
+  const rows: Line[] = [
     step(`loading profile: ${name.toLowerCase()}`),
-    line(t("$ nmap -sV portfolio.local", "cmd")),
-    line(t("PORT".padEnd(16), "dim"), t("STATE ".padEnd(6), "dim"), t("SERVICE".padEnd(16), "dim"), t("LATENCY", "dim")),
-    ...scanLines(apps, rand),
-    step(`${apps.length} services found`),
     step("intercepting packet 0x7f3a ...", ".."),
     ...hexdump(MESSAGE),
-    step("packet decoded"),
     [{ ...t("ACCESS GRANTED", "ok"), decode: true }],
     blank,
   ];
+  return rows.map((l) => l.map((p) => ({ ...p, box: true }))); // one centred column
 }

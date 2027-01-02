@@ -1,7 +1,7 @@
 {
   "name": "Flight Tool",
   "slug": "flight-tool",
-  "description": "Real-time flight tracking and route planning dashboard.",
+  "description": "Demo flight board with sample data: flight, route, status and ETA.",
   "tags": ["Aviation", "React", "Maps"],
   "featured": true,
   "priority": 2,

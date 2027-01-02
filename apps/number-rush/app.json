@@ -1,7 +1,7 @@
 {
   "name": "Number Rush Game",
   "slug": "number-rush",
-  "description": "A simple game for rushing numbers.",
+  "description": "Multiplayer number-hunting game with a hand-drawn look, played in realtime.",
   "tags": [
     "Game",
     "Rush",

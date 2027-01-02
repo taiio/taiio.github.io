@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INTRO, MESSAGE, bootLines, catLines, hexdump, run, scramble } from '../src/lib/script.ts';
+import { INTRO, MESSAGE, bootLines, hero, hexdump, run, scramble } from '../src/lib/script.ts';
 import type { Context, Line } from '../src/lib/script.ts';
 import { resume } from '../src/data/resume.ts';
 
@@ -35,18 +35,15 @@ test('the banner is a single 5-row block, flagged so the page can scale it to th
   assert.equal(rows.length, 5);
   assert.equal(new Set(rows.map((r) => r[0].fit!.cols)).size, 1, 'every row shares one width, so the font is the same on every row');
 });
-test('contact has a mailto link and the profile links', () => {
+test('contact shows the profile links and no email', () => {
   const hrefs = run('contact', ctx).lines.flat().map((p) => p.href);
-  assert.ok(hrefs.includes(`mailto:${resume.email}`));
   resume.links.forEach((l) => assert.ok(hrefs.includes(l.href)));
+  assert.ok(!hrefs.some((h) => h?.startsWith('mailto:')));
 });
-test('boot log scans the real apps and is deterministic for a given random source', () => {
-  const a = text(bootLines(apps, 'Tai Pham', () => 0.5)), b = text(bootLines(apps, 'Tai Pham', () => 0.5));
-  assert.equal(a, b);
-  assert.match(a, /2 services found/);
-  assert.match(a, /\/caro\/\s+open\s+Caro Online/);
-  assert.match(a, /loading profile: tai pham/);
-  assert.match(a, /ACCESS GRANTED/);
+test('boot log names the profile and grants access', () => {
+  const out = text(bootLines('Tai Pham'));
+  assert.match(out, /loading profile: tai pham/);
+  assert.match(out, /ACCESS GRANTED/);
 });
 test('the hex dump really contains the hidden message: bytes and text column both decode to it', () => {
   const rows = hexdump(MESSAGE);
@@ -70,12 +67,7 @@ test('joke commands: hack and coffee print live, fortune is random but determini
   assert.notEqual(text(run('fortune', ctx, () => 0).lines), text(run('fortune', ctx, () => 0.99).lines));
   assert.match(text(run('rm -rf /', ctx).lines), /nice try/);
 });
-test('the rice cat: coloured rows that share one width, fur white, nori green, nose amber', () => {
-  const rows = catLines();
-  assert.ok(rows.length > 20 && rows.length < 60);
-  assert.equal(new Set(rows.map((r) => r[0].fit!.cols)).size, 1);
-  const tones = new Set(rows.flat().map((p) => p.tone));
-  for (const tone of ['cmd', 'ok', 'warn']) assert.ok(tones.has(tone as never), tone);
-  assert.ok(rows.every((r) => r.map((p) => p.text).join('').length <= r[0].fit!.cols));
-  assert.ok(run('meow', ctx).lines.length > rows.length);
+test('the hero starts with the dog, and woof shows it again', () => {
+  assert.ok(hero(resume)[0][0].dog);
+  assert.ok(run('woof', ctx).lines[0][0].dog);
 });

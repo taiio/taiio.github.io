@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { appRegistry } from "@/lib/registry";
 import { resume } from "@/data/resume";
-import { INTRO, PROMPT, banners, bootLines, catLines, run, scramble } from "@/lib/script";
+import { INTRO, PROMPT, bootLines, hero, run, scramble } from "@/lib/script";
+import { PixelDog } from "@/components/PixelDog";
 import type { Context, Line } from "@/lib/script";
 
 // Every pause below is multiplied by this: raise it to slow the whole intro down, lower it to speed it up.
@@ -59,16 +60,14 @@ export function Terminal({ calm }: { calm: boolean }) {
 
     (async () => {
       setLines([]);
-      // the rice cat first, row by row (fast), then the boot log
-      for (const l of catLines()) { push([l]); await sleep(32); }
-      push([[{ text: "" }]]); await sleep(300);
-      for (const l of bootLines(ctx.apps, ctx.resume.name)) { push([l]); await sleep(l[0].tone === "dim" ? 90 : 150); }
-      push(banners(ctx.resume.name)); await sleep(250);
+      push(hero(ctx.resume)); await sleep(500);
+      for (const l of bootLines(ctx.resume.name)) { push([l]); await sleep(l[0].tone === "dim" ? 60 : 120); }
       for (const cmd of INTRO) {
         await typeCommand(cmd);
         for (const l of run(cmd, ctx).lines) { push([l]); await sleep(70); }
         push([[{ text: "" }]]); await sleep(300);
       }
+      push([[{ text: "Type help to see more: experience, education, open <app>.", tone: "dim" }]]);
       if (alive) { setReady(true); wake.current.clear(); }
     })();
     return () => { alive = false; wake.current.forEach((f) => f()); wake.current.clear(); };
@@ -76,10 +75,11 @@ export function Terminal({ calm }: { calm: boolean }) {
 
   useEffect(() => {
     if (ready) return;
-    window.addEventListener("keydown", skip);
-    return () => window.removeEventListener("keydown", skip);
+    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) e.preventDefault(); skip(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [ready]);
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [lines, typing, ready]);
+  useEffect(() => { if (history.current.length) end.current?.scrollIntoView({ block: "end" }); }, [lines, ready]);
   useEffect(() => { if (ready) field.current?.focus({ preventScroll: true }); }, [ready]);
 
   const submit = async (e: FormEvent) => {
@@ -113,8 +113,8 @@ export function Terminal({ calm }: { calm: boolean }) {
     <div className="term" onPointerDown={() => (ready ? field.current?.focus({ preventScroll: true }) : skip())}>
       <div role="log" aria-label="Portfolio terminal">
         {lines.map((l, i) => (
-          <div key={i} className="ln">
-            {l.map((p, j) => (p.href
+          <div key={i} className={l[0]?.center ? "ln center" : l[0]?.box ? "ln box" : "ln"}>
+            {l.map((p, j) => (p.dog ? <PixelDog key={j} calm={calm} /> : p.href
               ? <a key={j} className={`t-${p.tone ?? "link"}`} href={p.href} target={p.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" onPointerDown={(e) => e.stopPropagation()}>{p.text}</a>
               : <span key={j} className={p.tone ? `t-${p.tone}` : undefined} style={p.fit ? { fontSize: `min(${p.fit.max}px, calc(88vw / ${p.fit.cols * 0.62}))`, lineHeight: 1.15 } : undefined}>{p.decode ? <Decode text={p.text} calm={calm} /> : p.text}</span>))}
           </div>

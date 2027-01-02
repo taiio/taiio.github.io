@@ -1,7 +1,7 @@
 {
   "name": "Code notebook",
   "slug": "code-notebook",
-  "description": "A simple code notebook for writing and executing code snippets.",
+  "description": "Notes on LeetCode, HackerRank and NeetCode problems: several solutions, hints and step-by-step explanations.",
   "tags": ["Development", "Notebook", "Code"],
   "featured": true,
   "priority": 1,

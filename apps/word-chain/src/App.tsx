@@ -16,7 +16,7 @@ const roomParam = new URLSearchParams(location.search).get("room")?.toUpperCase(
 
 export default function App() {
   // Hai ngôn ngữ độc lập: giao diện (i18n, nút góc phải trên) và ngôn ngữ nối chữ (cấu hình ván, chọn khi tạo phòng / bắt đầu).
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("lang") as Lang) || "vi");
+  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem("lang") as Lang) || "en");
   const [wordLang, setWordLang] = useState<Lang>(() => (localStorage.getItem("wordLang") as Lang) || lang);
   const [screen, setScreen] = useState<Screen>(roomParam || sessionStorage.getItem("room") ? "online" : "home");
   const [from, setFrom] = useState<Screen>("home"); // màn hình quay lại khi đóng tab Cách chơi

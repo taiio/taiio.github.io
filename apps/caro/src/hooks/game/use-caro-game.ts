@@ -128,7 +128,7 @@ export function useCaroGame() {
   const handleMakeMove = (row: number, col: number, playerId: string, sendMove = true) => {
     // // // Nếu ô đã được đánh thì không làm gì cả
     if (board[row][col] != null) {
-      console.warn("Ô này đã được đánh.")
+      console.warn("This cell is already taken.")
       return
     }
     // Gọi hàm makeMove từ hook useGameBoard
@@ -141,7 +141,7 @@ export function useCaroGame() {
     if (hasWinner) {
       setHostGoesFirst(!hostGoesFirst)
       setWinner(playerId)
-      setMessage(`${mapPlayerToSymbol(playerId)} thắng trận!`)
+      setMessage(`${mapPlayerToSymbol(playerId)} wins the match!`)
       const nextPlayer = findNextPlayer(playerId)
       setIsMyTurn(nextPlayer === getMyPlayerId()) // cập nhật lượt
       stopTurnTimer()

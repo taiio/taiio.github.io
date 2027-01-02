@@ -1,6 +1,5 @@
 /**
  * THE content of the resume. Edit this file; nothing else holds personal data.
- * Source: CV_Pham_Khanh_Tai-Backend.pdf. Edit here; the terminal page reads nothing else about you.
  * Projects are not listed here: they come from each app's app.json (see lib/registry.ts).
  */
 export interface Role { company: string; role: string; period: string; bullets: string[] }
@@ -9,10 +8,8 @@ export interface Education { school: string; degree: string; period: string }
 export interface Resume {
   name: string;
   title: string;
-  location: string;
   summary: string;
   about: string[];
-  email: string;
   links: { label: string; href: string }[];
   experience: Role[];
   skills: SkillGroup[];
@@ -22,13 +19,11 @@ export interface Resume {
 export const resume: Resume = {
   name: "Tai Pham",
   title: "Senior Software Engineer, Backend",
-  location: "Ho Chi Minh City, Vietnam",
   summary: "Backend engineer building bookkeeping, reconciliation and ledger systems for digital-asset trading and custody.",
   about: [
     "I design and run the money-critical core of crypto platforms: double-entry ledgers, bookkeeping and reconciliation across 30+ blockchain networks, where every transaction must be correct, idempotent and recoverable.",
     "Before that I built custody and exchange bookkeeping at Hex Trust, game and aviation services as a freelancer, and school portals at EXE Corp. I work with SRE and Operations on production incidents and root-cause analysis, and I like owning a system end to end.",
   ],
-  email: "pktai.iot@gmail.com",
   links: [{ label: "GitHub", href: "https://github.com/taiio" }],
   experience: [
     {
@@ -84,7 +79,6 @@ export const resume: Resume = {
     { label: "DevOps", items: ["Docker", "Git", "CI/CD", "Snyk"] },
     { label: "Architecture", items: ["Distributed systems", "Microservices", "Event-driven (outbox/inbox)", "Fault-tolerant design"] },
     { label: "Domain", items: ["Financial ledger", "Bookkeeping", "Reconciliation", "AML screening (Chainalysis)", "Multi-chain integration"] },
-    { label: "Spoken", items: ["Vietnamese (native)", "English (professional)"] },
   ],
   education: [
     { school: "University of Information Technology", degree: "Information Technology", period: "2023 - 2025" },

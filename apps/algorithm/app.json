@@ -1,7 +1,7 @@
 {
   "name": "Algorithms Visualizer",
   "slug": "algorithm",
-  "description": "Interactive visualizations for algorithmic concepts.",
+  "description": "3D pathfinding visualizer: Dijkstra, A*, BFS, DFS and Bellman-Ford.",
   "tags": ["Algorithms", "React", "Visualization"],
   "featured": true,
   "priority": 2,

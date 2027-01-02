@@ -1,0 +1,13 @@
+{
+  "name": "Bee Hunting",
+  "slug": "bee-hunting",
+  "description": "3D animal game: climb the giant trees, grab the honeycomb and get away from angry bees.",
+  "tags": [
+    "Game",
+    "Three.js",
+    "TypeScript",
+    "3D"
+  ],
+  "featured": true,
+  "status": "live"
+}

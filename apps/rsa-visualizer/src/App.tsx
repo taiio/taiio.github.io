@@ -16,7 +16,7 @@ const write = (key: string, value: string) => { try { localStorage.setItem(key, 
 const rand32 = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>(() => (read("lang") === "en" ? "en" : "vi"));
+  const [lang, setLang] = useState<Lang>(() => (read("lang") === "vi" ? "vi" : "en"));
   const [theme, setTheme] = useState<string | null>(() => read("theme"));
   const [type, setType] = useState<InputType>("text"), [msg, setMsg] = useState("abc"), [base, setBase] = useState<Base>(2);
   const [p, setP] = useState("61"), [q, setQ] = useState("53"), [e, setE] = useState("17"), [lo, setLo] = useState("1000"), [hi, setHi] = useState("9999");
